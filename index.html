@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Examentrainers Menno</title>
+  <title>Examentrainers</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -35,8 +35,8 @@
   <header class="bg-white border-b border-slate-200">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between">
       <div>
-        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Examentrainers Menno</h1>
-        <p class="text-sm text-slate-500 font-medium mt-0.5">1e middelbaar • Eerste semester</p>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Examentrainers</h1>
+        <p class="text-sm text-slate-500 font-medium mt-0.5">Eerste semester • Overzicht per leerling</p>
       </div>
       <div class="hidden sm:block text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">
         Kies een vak om te starten
@@ -44,66 +44,104 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
 
-      <!-- Frans -->
-      <a href="frans_menno.html" class="group bg-white border-2 border-slate-200 hover:border-indigo-500 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-6">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
-              FR
+    <!-- ==================== SECTIE: MENNO ==================== -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <div class="flex items-center gap-3">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Menno</h2>
+          <span class="text-xs font-semibold text-slate-500 bg-slate-200/70 px-2.5 py-0.5 rounded-lg">1e middelbaar</span>
+        </div>
+        <span class="text-xs font-medium text-slate-400">2 vakken</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+        <!-- Menno: Frans -->
+        <a href="frans_menno.html" class="group bg-white border-2 border-slate-200 hover:border-indigo-500 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+                FR
+              </div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">
+                Taal
+              </span>
             </div>
-            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">
-              Taal
-            </span>
-          </div>
-          <div>
-            <h2 class="text-xl font-bold text-slate-900 group-hover:text-indigo-700 transition-colors">
-              Frans
-            </h2>
-            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Woordenschat, klasuitdrukkingen, kleding, familie, hobby's en werkwoorden. Oefenen via typen, meerkeuze en flashcards.
-            </p>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-4 border-t border-slate-100 text-sm font-bold text-indigo-600 group-hover:text-indigo-700">
-          <span>Start Frans examentrainer</span>
-          <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
-        </div>
-      </a>
-
-      <!-- Natuurwetenschappen -->
-      <a href="natuurwetenschappen_menno.html" class="group bg-white border-2 border-slate-200 hover:border-emerald-500 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-6">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
-              NW
+            <div>
+              <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-700 transition-colors">
+                Frans
+              </h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Woordenschat, klasuitdrukkingen, kleding, familie, hobby's en werkwoorden. Oefenen via typen, meerkeuze en flashcards.
+              </p>
             </div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
-              Wetenschappen
-            </span>
           </div>
-          <div>
-            <h2 class="text-xl font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">
-              Natuurwetenschappen
-            </h2>
-            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Thema 1, 2 en 3: kenmerken van leven, wetenschappelijke methode, de cel, aggregatietoestanden, deeltjesmodel en samenvatting.
-            </p>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100 text-sm font-bold text-indigo-600 group-hover:text-indigo-700">
+            <span>Start Frans examentrainer</span>
+            <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
           </div>
-        </div>
-        <div class="flex items-center justify-between pt-4 border-t border-slate-100 text-sm font-bold text-emerald-600 group-hover:text-emerald-700">
-          <span>Start Natuurwetenschappen</span>
-          <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
-        </div>
-      </a>
+        </a>
 
-    </div>
+        <!-- Menno: Natuurwetenschappen -->
+        <a href="natuurwetenschappen_menno.html" class="group bg-white border-2 border-slate-200 hover:border-emerald-500 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+                NW
+              </div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                Wetenschappen
+              </span>
+            </div>
+            <div>
+              <h3 class="text-xl font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">
+                Natuurwetenschappen
+              </h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Thema 1, 2 en 3: kenmerken van leven, wetenschappelijke methode, de cel, aggregatietoestanden, deeltjesmodel en samenvatting.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100 text-sm font-bold text-emerald-600 group-hover:text-emerald-700">
+            <span>Start Natuurwetenschappen</span>
+            <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- ==================== SECTIE: LARS ==================== -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <div class="flex items-center gap-3">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Lars</h2>
+        </div>
+        <span class="text-xs font-medium text-slate-400">Binnenkort</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+        <!-- Placeholder voor Lars (vervang dit blok zodra zijn eerste vak klaar is) -->
+        <div class="bg-slate-100/80 border-2 border-dashed border-slate-300 rounded-2xl p-6 flex flex-col justify-center items-start gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+            In voorbereiding
+          </span>
+          <h3 class="text-base font-bold text-slate-700 mt-1">Nog geen vakken toegevoegd</h3>
+          <p class="text-sm text-slate-500 leading-relaxed">
+            Zodra de eerste examentrainer voor Lars klaar is, verschijnt die hier meteen als aanklikbare kaart.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
   </main>
 
   <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400">
-    Veel succes met de examens, Menno!
+    Veel succes met de examens!
   </footer>
 
 </body>
