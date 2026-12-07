@@ -53,6 +53,7 @@
       #view-dashboard,
       #view-practice,
       #reset-modal,
+      #sync-modal,
       .no-print {
         display: none !important;
       }
@@ -335,15 +336,16 @@
         <!-- FLASHCARD MODUS -->
         <div id="card-flash" class="hidden space-y-4">
           <div onclick="flipFlashcard()" class="perspective cursor-pointer select-none">
-            <div id="flash-inner" class="relative w-full min-h-[260px] sm:min-h-[300px] transition-transform duration-500 preserve-3d">
+            <div id="flash-inner" class="grid w-full min-h-[280px] sm:min-h-[320px] transition-transform duration-500 preserve-3d">
               <!-- Voorkant -->
-              <div class="absolute inset-0 backface-hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col items-center justify-center text-center">
+              <div class="col-start-1 row-start-1 backface-hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col items-center justify-center text-center">
                 <span id="flash-front-label" class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg mb-4">Vraag</span>
                 <div id="flash-front-text" class="text-xl sm:text-2xl font-extrabold text-slate-900 max-w-xl"></div>
+                <ul id="flash-front-options" class="mt-5 w-full max-w-xl text-left space-y-2"></ul>
                 <p class="text-xs text-slate-400 font-medium mt-6">Klik op de kaart of druk op Spatie om om te draaien</p>
               </div>
               <!-- Achterkant -->
-              <div class="absolute inset-0 backface-hidden rotate-y-180 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col items-center justify-center text-center">
+              <div class="col-start-1 row-start-1 backface-hidden rotate-y-180 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col items-center justify-center text-center">
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-white px-2.5 py-1 rounded-lg mb-3">Antwoord</span>
                 <div id="flash-back-text" class="text-xl sm:text-2xl font-extrabold text-emerald-950"></div>
                 <div id="flash-back-expl" class="text-sm text-emerald-800 mt-3 max-w-lg"></div>
@@ -1802,17 +1804,49 @@
       const stat = getItemStat(item.id);
       const catObj = CATEGORIES.find(c => c.id === item.cat);
 
-      if (currentMode === 'flash') {
+      if (currentMode === 'flash')
+      {
         document.getElementById('card-quiz').classList.add('hidden');
         document.getElementById('card-flash').classList.remove('hidden');
 
         const inner = document.getElementById('flash-inner');
+        inner.style.transition = 'none';
         inner.classList.remove('rotate-y-180');
+        void inner.offsetWidth;
+        inner.style.transition = '';
+
         document.getElementById('flash-actions').classList.add('hidden');
         document.getElementById('flash-flip-hint').classList.remove('hidden');
 
         document.getElementById('flash-front-label').textContent = catObj ? catObj.title : 'Vraag';
         document.getElementById('flash-front-text').textContent = item.q;
+
+        const optList = document.getElementById('flash-front-options');
+        optList.innerHTML = '';
+        if (item.options && item.options.length > 0)
+        {
+          const letters = ['A', 'B', 'C', 'D'];
+          const shuffledFlashOpts = shuffle(item.options);
+          shuffledFlashOpts.forEach((optText, idx) =>
+          {
+            const li = document.createElement('li');
+            li.className = 'flex items-start gap-2.5 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-sm text-slate-700 font-medium';
+            const badge = document.createElement('span');
+            badge.className = 'w-5 h-5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5';
+            badge.textContent = letters[idx] || (idx + 1);
+            const span = document.createElement('span');
+            span.textContent = optText;
+            li.appendChild(badge);
+            li.appendChild(span);
+            optList.appendChild(li);
+          });
+          optList.classList.remove('hidden');
+        }
+        else
+        {
+          optList.classList.add('hidden');
+        }
+
         document.getElementById('flash-back-text').textContent = item.a;
         document.getElementById('flash-back-expl').textContent = item.explanation;
         return;
