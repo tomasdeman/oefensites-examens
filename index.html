@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Examentrainers</title>
+  <script>const APP_VERSION = '1.13';</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,9 +34,12 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <header class="bg-white border-b border-slate-200">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-3">
       <div>
-        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Examentrainers</h1>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Examentrainers</h1>
+          <span class="app-version text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200"></span>
+        </div>
         <p class="text-sm text-slate-500 font-medium mt-0.5">Eerste semester • Overzicht per leerling</p>
       </div>
       <div class="hidden sm:block text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">
@@ -100,7 +104,7 @@
                 Natuurwetenschappen
               </h3>
               <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-                Thema 1, 2 en 3: kenmerken van leven, wetenschappelijke methode, de cel, aggregatietoestanden, deeltjesmodel en samenvatting.
+                Thema 1, 2 en 3 (Les 1–10): kenmerken van leven, wetenschappelijke methode, de cel, aggregatietoestanden, deeltjesmodel, massa/volume en fysische/chemische verschijnselen.
               </p>
             </div>
           </div>
@@ -124,7 +128,7 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
 
-        <!-- Placeholder voor Lars (vervang dit blok zodra zijn eerste vak klaar is) -->
+        <!-- Placeholder voor Lars -->
         <div class="bg-slate-100/80 border-2 border-dashed border-slate-300 rounded-2xl p-6 flex flex-col justify-center items-start gap-2">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
             In voorbereiding
@@ -144,5 +148,14 @@
     Veel succes met de examens!
   </footer>
 
+  <script>
+    window.addEventListener('DOMContentLoaded', () =>
+    {
+      document.querySelectorAll('.app-version').forEach(el =>
+      {
+        el.textContent = `v${APP_VERSION}`;
+      });
+    });
+  </script>
 </body>
 </html>
