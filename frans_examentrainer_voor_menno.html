@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frans Examentrainer — Menno</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .perspective {
+      perspective: 1000px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Subtiele animatie voor feedback */
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(6px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Navigatiebalk -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          FR
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Frans Examentrainer</h1>
+          <p class="text-xs text-slate-500 font-medium">Persoonlijke trainer voor Menno • 1e middelbaar</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl gap-1">
+        <button id="nav-dashboard" onclick="switchView('dashboard')" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+          Dashboard
+        </button>
+        <button id="nav-practice" onclick="switchView('practice')" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Oefenen
+        </button>
+        <button id="nav-list" onclick="switchView('list')" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Woordenlijst
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hoofdinhoud -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="space-y-6">
+
+      <!-- Voortgangsbanner -->
+      <div class="bg-gradient-to-br from-indigo-700 via-indigo-600 to-blue-600 rounded-2xl p-5 sm:p-7 text-white shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold">Klaar voor je examen Frans, Menno?</h2>
+            <p class="text-indigo-100 text-sm mt-1">Foute woorden komen automatisch vaker terug. Gekende woorden worden slim overgeslagen.</p>
+          </div>
+          <button onclick="openResetModal('all')" class="self-start sm:self-center text-xs font-semibold bg-white/15 hover:bg-white/25 text-white px-3.5 py-2 rounded-xl transition">
+            Alles resetten
+          </button>
+        </div>
+
+        <!-- Totale voortgangsbalk -->
+        <div class="mb-5">
+          <div class="flex justify-between text-xs font-semibold mb-1.5 text-indigo-100">
+            <span>Totale examenvoortgang</span>
+            <span id="dash-total-pct">0% gekend</span>
+          </div>
+          <div class="w-full h-3 bg-indigo-900/40 rounded-full overflow-hidden">
+            <div id="dash-total-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 4 Stat-kaarten -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5">
+            <div class="text-xs text-indigo-100 font-medium">Totaal items</div>
+            <div id="stat-total" class="text-2xl font-extrabold mt-0.5">0</div>
+          </div>
+          <div class="bg-emerald-500/20 border border-emerald-300/30 rounded-xl p-3.5">
+            <div class="text-xs text-emerald-100 font-medium">Gekend</div>
+            <div id="stat-known" class="text-2xl font-extrabold text-emerald-200 mt-0.5">0</div>
+          </div>
+          <div class="bg-rose-500/25 border border-rose-300/30 rounded-xl p-3.5">
+            <div class="text-xs text-rose-100 font-medium">Fout / Extra oefenen</div>
+            <div id="stat-wrong" class="text-2xl font-extrabold text-rose-200 mt-0.5">0</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5">
+            <div class="text-xs text-indigo-100 font-medium">Nog nieuw</div>
+            <div id="stat-new" class="text-2xl font-extrabold mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Snelle actie: Alleen foute woorden -->
+      <div id="wrong-alert-box" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 font-bold text-lg">
+            !
+          </div>
+          <div>
+            <h3 class="font-bold text-rose-900">Extra aandacht nodig</h3>
+            <p class="text-sm text-rose-700 mt-0.5">
+              Je hebt momenteel <span id="wrong-alert-count" class="font-bold">0</span> woord(en) die eerder fout gingen. Oefen ze 2 keer op rij juist om ze weg te werken!
+            </p>
+          </div>
+        </div>
+        <button onclick="startSession('wrong-only')" class="shrink-0 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-3 rounded-xl shadow-sm transition text-sm">
+          Alleen foute woorden oefenen
+        </button>
+      </div>
+
+      <!-- Instellingen voor oefensessie -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-bold text-slate-900">Oefensessie instellen</h3>
+          <div class="flex gap-2">
+            <button onclick="selectAllCategories(true)" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1 rounded-lg hover:bg-indigo-50 transition">Alles aanvinken</button>
+            <button onclick="selectAllCategories(false)" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg hover:bg-slate-100 transition">Niets aanvinken</button>
+          </div>
+        </div>
+
+        <!-- Categorie-kaarten -->
+        <div id="category-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Dynamisch ingevuld door JS -->
+        </div>
+
+        <!-- Oefenvorm & Richting -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Oefenvorm</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="setMode('type')" id="mode-type" class="mode-btn px-3 py-2.5 rounded-xl text-sm font-semibold border transition">
+                Typen
+              </button>
+              <button type="button" onclick="setMode('mc')" id="mode-mc" class="mode-btn px-3 py-2.5 rounded-xl text-sm font-semibold border transition">
+                Meerkeuze
+              </button>
+              <button type="button" onclick="setMode('flash')" id="mode-flash" class="mode-btn px-3 py-2.5 rounded-xl text-sm font-semibold border transition">
+                Flashcards
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Richting</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="setDirection('nl-fr')" id="dir-nl-fr" class="dir-btn px-3 py-2.5 rounded-xl text-sm font-semibold border transition">
+                NL → FR
+              </button>
+              <button type="button" onclick="setDirection('fr-nl')" id="dir-fr-nl" class="dir-btn px-3 py-2.5 rounded-xl text-sm font-semibold border transition">
+                FR → NL
+              </button>
+              <button type="button" onclick="setDirection('mixed')" id="dir-mixed" class="dir-btn px-3 py-2.5 rounded-xl text-sm font-semibold border transition">
+                Gemengd
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Startknoppen -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="startSession('smart')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base">
+            <span>Slim trainen starten</span>
+            <span class="text-xs font-medium bg-indigo-500 px-2 py-0.5 rounded-md">Fout + Nieuw</span>
+          </button>
+          <button onclick="startSession('all')" class="sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-3.5 px-5 rounded-xl transition text-sm">
+            Alles herhalen (ook gekende)
+          </button>
+        </div>
+        <p id="start-error" class="hidden text-sm text-rose-600 font-medium"></p>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: OEFENEN ==================== -->
+    <section id="view-practice" class="hidden max-w-2xl mx-auto space-y-5">
+
+      <!-- Geen actieve sessie melding -->
+      <div id="practice-empty" class="hidden bg-white border border-slate-200 rounded-2xl p-8 text-center shadow-sm space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl font-bold">
+          FR
+        </div>
+        <h2 class="text-xl font-bold text-slate-900">Nog geen oefensessie actief</h2>
+        <p class="text-slate-600 text-sm">Kies op het dashboard welke categorieën je wilt oefenen om te starten.</p>
+        <button onclick="switchView('dashboard')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl transition">
+          Naar Dashboard
+        </button>
+      </div>
+
+      <!-- Actieve sessie -->
+      <div id="practice-active" class="space-y-4">
+        <!-- Sessiebalk -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+            <div class="flex items-center gap-2">
+              <span id="session-badge" class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-bold">Slim trainen</span>
+              <span id="session-cat-name" class="truncate max-w-[180px] sm:max-w-xs"></span>
+            </div>
+            <div>
+              Nog <span id="session-remaining" class="text-slate-900 font-bold">0</span> te gaan
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="session-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2.5 text-xs">
+            <div class="flex gap-3 font-semibold">
+              <span class="text-emerald-600">Juist: <span id="session-correct">0</span></span>
+              <span class="text-rose-600">Fout: <span id="session-wrong">0</span></span>
+            </div>
+            <button onclick="switchView('dashboard')" class="text-slate-500 hover:text-slate-800 font-semibold">
+              Stoppen
+            </button>
+          </div>
+        </div>
+
+        <!-- Vraagkaart (Typen & Meerkeuze) -->
+        <div id="card-standard" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex items-center justify-between gap-2">
+            <span id="q-direction-label" class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">
+              Vertaal naar het Frans
+            </span>
+            <span id="q-status-pill" class="text-xs font-semibold px-2.5 py-1 rounded-lg"></span>
+          </div>
+
+          <div class="py-2 text-center">
+            <div id="q-prompt" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug"></div>
+            <div id="q-audio-prompt" class="mt-3 hidden">
+              <button type="button" onclick="speakCurrentFrench()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
+                <span>🔊</span> Luister naar uitspraak
+              </button>
+            </div>
+          </div>
+
+          <!-- TYPE MODUS -->
+          <div id="area-type" class="space-y-4">
+            <div>
+              <input
+                id="type-input"
+                type="text"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Typ je antwoord hier..."
+                class="w-full text-lg px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none transition font-medium"
+              />
+            </div>
+
+            <!-- Franse accentknoppen -->
+            <div id="accent-bar" class="flex flex-wrap gap-1.5 justify-center">
+              <!-- Gevuld via JS -->
+            </div>
+
+            <div class="flex gap-2.5 pt-1">
+              <button id="btn-check" onclick="checkTypedAnswer()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-sm transition">
+                Controleren (Enter)
+              </button>
+              <button id="btn-dont-know" onclick="markDontKnow()" class="px-4 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                Weet ik niet
+              </button>
+            </div>
+          </div>
+
+          <!-- MEERKEUZE MODUS -->
+          <div id="area-mc" class="hidden grid grid-cols-1 gap-2.5">
+            <!-- 4 knoppen via JS -->
+          </div>
+
+          <!-- FEEDBACK BLOK -->
+          <div id="feedback-box" class="hidden rounded-xl p-4 sm:p-5 border animate-pop space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div id="feedback-title" class="font-bold text-base"></div>
+                <div id="feedback-detail" class="text-sm mt-1"></div>
+              </div>
+              <button type="button" onclick="speakCurrentFrench()" title="Uitspraak beluisteren" class="shrink-0 w-10 h-10 rounded-xl bg-white/80 hover:bg-white border border-slate-200 flex items-center justify-center text-lg shadow-sm transition">
+                🔊
+              </button>
+            </div>
+            <div id="feedback-requeue-note" class="hidden text-xs font-semibold text-rose-700 bg-rose-100/70 px-3 py-1.5 rounded-lg inline-block">
+              Dit woord komt over een paar vragen opnieuw terug om extra te oefenen.
+            </div>
+            <button id="btn-next" onclick="nextQuestion()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition">
+              Volgende vraag (Enter)
+            </button>
+          </div>
+        </div>
+
+        <!-- FLASHCARD MODUS -->
+        <div id="card-flash" class="hidden space-y-4">
+          <div onclick="flipFlashcard()" class="perspective cursor-pointer select-none">
+            <div id="flash-inner" class="relative w-full min-h-[260px] sm:min-h-[300px] transition-transform duration-500 preserve-3d">
+              <!-- Voorkant -->
+              <div class="absolute inset-0 backface-hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col items-center justify-center text-center">
+                <span id="flash-front-label" class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg mb-4"></span>
+                <div id="flash-front-text" class="text-2xl sm:text-3xl font-extrabold text-slate-900"></div>
+                <p class="text-xs text-slate-400 font-medium mt-6">Klik op de kaart of druk op Spatie om om te draaien</p>
+              </div>
+              <!-- Achterkant -->
+              <div class="absolute inset-0 backface-hidden rotate-y-180 bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col items-center justify-center text-center">
+                <span id="flash-back-label" class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-white px-2.5 py-1 rounded-lg mb-4"></span>
+                <div id="flash-back-text" class="text-2xl sm:text-3xl font-extrabold text-indigo-950"></div>
+                <button type="button" onclick="event.stopPropagation(); speakCurrentFrench();" class="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 bg-white hover:bg-indigo-100 px-3.5 py-2 rounded-xl shadow-sm transition">
+                  <span>🔊</span> Uitspraak beluisteren
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="flash-actions" class="hidden grid grid-cols-2 gap-3 animate-pop">
+            <button onclick="answerFlashcard(false)" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-3.5 rounded-xl shadow-sm transition">
+              Nog oefenen (Fout)
+            </button>
+            <button onclick="answerFlashcard(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-sm transition">
+              Wist ik (Juist)
+            </button>
+          </div>
+          <div id="flash-flip-hint" class="text-center">
+            <button onclick="flipFlashcard()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl transition">
+              Kaart omdraaien
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sessie voltooid scherm -->
+      <div id="practice-done" class="hidden bg-white border border-slate-200 rounded-2xl p-7 sm:p-9 text-center shadow-sm space-y-5 animate-pop">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl font-extrabold">
+          ✓
+        </div>
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Goed gewerkt, Menno!</h2>
+          <p class="text-slate-600 text-sm mt-1">Je hebt alle vragen in deze oefensessie afgewerkt.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div class="text-xs font-semibold text-emerald-700">Juist</div>
+            <div id="done-correct" class="text-2xl font-extrabold text-emerald-700">0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+            <div class="text-xs font-semibold text-rose-700">Fout</div>
+            <div id="done-wrong" class="text-2xl font-extrabold text-rose-700">0</div>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+          <button onclick="switchView('dashboard')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl transition">
+            Terug naar Dashboard
+          </button>
+          <button id="done-wrong-btn" onclick="startSession('wrong-only')" class="hidden bg-rose-600 hover:bg-rose-700 text-white font-bold px-6 py-3 rounded-xl transition">
+            Foute woorden opnieuw oefenen
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: WOORDENLIJST & STATISTIEKEN ==================== -->
+    <section id="view-list" class="hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Alle woorden & voortgang</h2>
+            <p class="text-xs text-slate-500">Bekijk per woord hoe vaak het goed en fout ging, of luister naar de uitspraak.</p>
+          </div>
+          <div class="text-xs font-semibold text-slate-500">
+            Getoond: <span id="list-count" class="text-slate-900 font-bold">0</span> items
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input
+            id="list-search"
+            type="text"
+            oninput="renderWordList()"
+            placeholder="Zoek Nederlands of Frans..."
+            class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:outline-none"
+          />
+          <select id="list-cat-filter" onchange="renderWordList()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:border-indigo-500 focus:outline-none">
+            <option value="all">Alle categorieën</option>
+          </select>
+          <select id="list-status-filter" onchange="renderWordList()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:border-indigo-500 focus:outline-none">
+            <option value="all">Alle statussen</option>
+            <option value="fout">Fout / Moeilijk</option>
+            <option value="gekend">Gekend</option>
+            <option value="nieuw">Nieuw</option>
+          </select>
+        </div>
+
+        <!-- Tabel -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4 font-bold">Nederlands</th>
+                <th class="py-3 px-4 font-bold">Frans</th>
+                <th class="py-3 px-3 font-bold text-center">Juist / Fout</th>
+                <th class="py-3 px-3 font-bold text-center">Status</th>
+                <th class="py-3 px-3 font-bold text-center">Audio</th>
+              </tr>
+            </thead>
+            <tbody id="word-table-body" class="divide-y divide-slate-100">
+              <!-- Dynamisch ingevuld -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Eigen bevestigingsmodal (geen confirm/alert) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 animate-pop">
+      <h3 class="text-lg font-bold text-slate-900">Voortgang resetten?</h3>
+      <p id="reset-modal-text" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+          Annuleren
+        </button>
+        <button onclick="confirmReset()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition">
+          Ja, resetten
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VOLLEDIGE LEERSTOF (6 CATEGORIEËN, 256 ITEMS)
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'materiel', title: 'Matériel et fournitures scolaires', subtitle: 'Schoolgerief & klaslokaal' },
+      { id: 'en_classe', title: 'En classe, on parle français !', subtitle: '26 klasuitdrukkingen' },
+      { id: 'vetements', title: 'Les vêtements, accessoires, bijoux, chaussures', subtitle: 'Kleding, schoenen, prints & stoffen' },
+      { id: 'famille', title: 'Les membres de la famille', subtitle: 'Familieleden' },
+      { id: 'hobbys', title: 'Les hobbys des professeurs', subtitle: 'Sport, muziek & vrije tijd' },
+      { id: 'verbes', title: 'Les verbes réguliers et irréguliers', subtitle: 'Werkwoorden (infinitieven)' },
+    ];
+
+    const RAW_DATA = [
+      // CATEGORIE 1: Matériel et fournitures scolaires (49 items)
+      ['materiel', 'een bord', 'un tableau'],
+      ['materiel', 'een lamp', 'une lampe'],
+      ['materiel', 'een deur', 'une porte'],
+      ['materiel', 'een bank', 'un banc'],
+      ['materiel', 'een tafel', 'une table'],
+      ['materiel', 'een gordijn', 'un rideau'],
+      ['materiel', 'een raam', 'une fenêtre'],
+      ['materiel', 'een stoel', 'une chaise'],
+      ['materiel', 'een klok', 'une horloge'],
+      ['materiel', 'een wandrek', 'une étagère'],
+      ['materiel', 'een boekenkast', 'une bibliothèque'],
+      ['materiel', 'een vuilbak', 'une poubelle'],
+      ['materiel', 'een bezem', 'un balai'],
+      ['materiel', 'een vuilblik', 'une pelle / une balayette'],
+      ['materiel', 'een pennenzak', 'une trousse'],
+      ['materiel', 'een schrift', 'un cahier'],
+      ['materiel', 'een potlood', 'un crayon'],
+      ['materiel', 'een lessenaar', 'un pupitre'],
+      ['materiel', 'een lat', 'une règle / une latte'],
+      ['materiel', 'een balpen', 'un stylo'],
+      ['materiel', 'een wisser', 'un effaceur'],
+      ['materiel', 'een correctieroller', 'un roller correcteur'],
+      ['materiel', 'een puntenslijper', 'un taille-crayon'],
+      ['materiel', 'lijm', 'de la colle'],
+      ['materiel', 'een stift', 'un feutre'],
+      ['materiel', 'een markeerstift', 'un fluo / un marqueur'],
+      ['materiel', 'een schaar', 'des ciseaux'],
+      ['materiel', 'een gom', 'une gomme'],
+      ['materiel', 'een map', 'un classeur'],
+      ['materiel', 'een rekenmachine', 'une calculatrice'],
+      ['materiel', 'een geodriehoek', 'une équerre'],
+      ['materiel', 'een nietjesmachine', 'une agrafeuse'],
+      ['materiel', 'een perforator', 'une perforatrice'],
+      ['materiel', 'een printer', 'une imprimante'],
+      ['materiel', 'een atlas', 'un atlas'],
+      ['materiel', 'een boekentas', 'un cartable'],
+      ['materiel', 'een rugzak', 'un sac à dos'],
+      ['materiel', 'een groen bord', 'un tableau vert'],
+      ['materiel', 'krijtjes', 'des craies'],
+      ['materiel', 'een wit bord', 'un tableau blanc'],
+      ['materiel', 'een interactief bord', 'un tableau interactif'],
+      ['materiel', 'een beamer / projector', 'un vidéoprojecteur'],
+      ['materiel', 'een stopcontact', 'une prise'],
+      ['materiel', 'een plant', 'une plante'],
+      ['materiel', 'een vierkante tafel', 'une table carrée'],
+      ['materiel', 'een rechthoekige tafel', 'une table rectangulaire'],
+      ['materiel', 'een ronde tafel', 'une table ronde'],
+      ['materiel', 'een poster / affiche', 'une affiche / un poster'],
+      ['materiel', 'een boek', 'un livre'],
+
+      // CATEGORIE 2: En classe, on parle français ! (26 items)
+      ['en_classe', 'Mevrouw, ik begrijp het niet.', 'Madame, je ne comprends pas.'],
+      ['en_classe', 'Welke pagina is het, alstublieft?', "C'est à quelle page, s'il vous plaît?"],
+      ['en_classe', 'Wilt u herhalen, alstublieft?', "Vous voulez répéter, s'il vous plaît?"],
+      ['en_classe', 'Wilt u het noteren, alstublieft?', "Vous voulez noter, s'il vous plaît?"],
+      ['en_classe', 'Wilt u trager praten, alstublieft?', "Vous voulez parler plus lentement, s'il vous plaît?"],
+      ['en_classe', 'Ik ben mijn taak / boek vergeten.', "J'ai oublié mon devoir / J'ai oublié mon livre / J'ai oublié mon devoir / mon livre."],
+      ['en_classe', 'Excuseer mevrouw, ik ben te laat. Mag ik binnenkomen?', 'Excusez-moi, Madame, je suis en retard. Je peux entrer?'],
+      ['en_classe', 'Mag ik naar het toilet gaan, alstublieft?', "Je peux aller aux toilettes, s'il vous plaît?"],
+      ['en_classe', 'Mag ik het licht aansteken?', 'Je peux allumer la lumière?'],
+      ['en_classe', 'Mag ik het licht uitdoen / doven?', 'Je peux éteindre la lumière?'],
+      ['en_classe', 'Het is hier warm. Mag ik het raam openen?', 'Il fait chaud ici. Je peux ouvrir la fenêtre?'],
+      ['en_classe', 'Het is hier koud. Mag ik het raam sluiten?', 'Il fait froid ici. Je peux fermer la fenêtre?'],
+      ['en_classe', 'Mag ik het gordijn openen?', 'Je peux ouvrir le rideau?'],
+      ['en_classe', 'Mag ik het gordijn sluiten?', 'Je peux fermer le rideau?'],
+      ['en_classe', 'Mag ik de taken / toetsen uitdelen?', 'Je peux distribuer les devoirs / Je peux distribuer les tests / Je peux distribuer les devoirs / les tests?'],
+      ['en_classe', 'Mag ik de taken / toetsen ophalen?', 'Je peux ramasser les devoirs / Je peux ramasser les tests / Je peux ramasser les devoirs / les tests?'],
+      ['en_classe', 'Heeft u de taken / toetsen al verbeterd?', 'Vous avez déjà corrigé les devoirs / Vous avez déjà corrigé les tests / Vous avez déjà corrigé les devoirs / les tests?'],
+      ['en_classe', 'U staat voor het bord. Kunt u van plaats veranderen, alstublieft?', "Vous êtes devant le tableau. Vous pouvez changer de place, s'il vous plaît?"],
+      ['en_classe', 'Mag ik van plaats veranderen, mevrouw?', 'Je peux changer de place, Madame?'],
+      ['en_classe', 'Welke dag is het vandaag?', 'Nous sommes quel jour?'],
+      ['en_classe', 'Welke datum is het vandaag?', "Quelle est la date d'aujourd'hui?"],
+      ['en_classe', 'Hoe laat is het?', 'Il est quelle heure?'],
+      ['en_classe', 'Moet ik de toets inhalen over...?', 'Je dois rattraper le test sur...?'],
+      ['en_classe', 'Ik voel me niet goed. Mag ik even weggaan? Mag ik naar het secretariaat gaan?', 'Je ne me sens pas bien. Je peux sortir un instant? Je peux aller au secrétariat?'],
+      ['en_classe', 'Het bord is vuil. Mag ik het afvegen / schoonmaken?', "Le tableau est sale. Je peux l'effacer?"],
+      ['en_classe', 'Mag ik mijn neus snuiten? Mag ik een zakdoek nemen?', 'Je peux me moucher? Je peux prendre un mouchoir?'],
+
+      // CATEGORIE 3: Les vêtements, accessoires, bijoux, chaussures (65 items)
+      ['vetements', 'het kledingstuk', 'le vêtement'],
+      ['vetements', 'het T-shirt', 'le tee-shirt / le t-shirt'],
+      ['vetements', 'het hemd', 'la chemise'],
+      ['vetements', 'de bloes', 'la blouse'],
+      ['vetements', 'het topje', 'le top'],
+      ['vetements', 'de polo', 'le polo'],
+      ['vetements', 'de pull, de trui', 'le pull'],
+      ['vetements', 'de hoody', 'le sweat à capuche'],
+      ['vetements', 'het jasje', 'la veste'],
+      ['vetements', 'de jas, de mantel', 'le manteau'],
+      ['vetements', 'de broek', 'le pantalon'],
+      ['vetements', 'de jeansbroek', 'le jean'],
+      ['vetements', 'de short', 'le short'],
+      ['vetements', 'de rok', 'la jupe'],
+      ['vetements', 'het jurkje, het kleedje', 'la robe'],
+      ['vetements', 'de salopette, de tuinbroek', 'la salopette'],
+      ['vetements', 'het kostuum', 'le costume'],
+      ['vetements', 'de pyjama', 'le pyjama'],
+      ['vetements', 'het slaapkleed, het nachthemd', 'la robe de nuit'],
+      ['vetements', 'de onderbroek (voor mannen)', 'le slip / le caleçon'],
+      ['vetements', 'het slipje (voor vrouwen)', 'la culotte'],
+      ['vetements', 'de bh', 'le soutien-gorge'],
+      ['vetements', 'de sokken', 'les chaussettes'],
+      ['vetements', 'de panty', 'le collant / les collants'],
+      ['vetements', 'de zwembroek, het badpak', 'le maillot de bain'],
+      ['vetements', 'de bikini', 'le bikini'],
+      ['vetements', 'het accessoire', "l'accessoire"],
+      ['vetements', 'de handtas', 'le sac à main'],
+      ['vetements', 'de halsdoek, het sjaaltje', "l'écharpe / le foulard"],
+      ['vetements', 'de pet', 'la casquette'],
+      ['vetements', 'de hoed', 'le chapeau'],
+      ['vetements', 'de muts', 'le bonnet'],
+      ['vetements', 'de handschoenen', 'les gants'],
+      ['vetements', 'de zonnebril', 'les lunettes de soleil'],
+      ['vetements', 'de riem', 'la ceinture'],
+      ['vetements', 'de stropdas', 'la cravate'],
+      ['vetements', 'het sieraad', 'le bijou'],
+      ['vetements', 'de horloge', 'la montre'],
+      ['vetements', 'de halsketting', 'le collier'],
+      ['vetements', 'de armband', 'le bracelet'],
+      ['vetements', 'de ring', 'la bague'],
+      ['vetements', 'de oorbellen', "les boucles d'oreilles"],
+      ['vetements', 'de schoenen', 'les chaussures'],
+      ['vetements', 'de laarzen', 'les bottes'],
+      ['vetements', 'de hakken, de schoenen met hak', 'les talons / les chaussures à talons'],
+      ['vetements', 'de sneakers, de sportschoenen', 'les tennis / les baskets'],
+      ['vetements', "de ballerina's, de platte schoenen", 'les ballerines'],
+      ['vetements', 'de sandalen', 'les sandales'],
+      ['vetements', 'de pantoffels', 'les pantoufles / les chaussons'],
+      ['vetements', 'bedrukt, met print', 'imprimé / à motifs'],
+      ['vetements', 'gestreept', 'rayé / à rayures'],
+      ['vetements', 'met stipjes', 'à pois'],
+      ['vetements', 'met bloemetjes', 'à fleurs'],
+      ['vetements', 'met dierenprint', 'à imprimé animal'],
+      ['vetements', 'geruit', 'à carreaux'],
+      ['vetements', 'effen, zonder print', 'uni'],
+      ['vetements', 'katoenen, van katoen', 'en coton'],
+      ['vetements', 'zijden, van zijde', 'en soie'],
+      ['vetements', 'linnen, van linnen', 'en lin'],
+      ['vetements', 'leren, van leer', 'en cuir'],
+      ['vetements', 'wollen, van wol', 'en laine'],
+      ['vetements', 'gouden, van goud', 'en or'],
+      ['vetements', 'zilveren, van zilver', 'en argent'],
+      ['vetements', 'plastic, van plastic', 'en plastique'],
+      ['vetements', 'kanten, van kant', 'en dentelle'],
+
+      // CATEGORIE 4: Les membres de la famille (32 items)
+      ['famille', 'de familie', 'la famille'],
+      ['famille', 'de ouders', 'les parents'],
+      ['famille', 'de moeder', 'la mère'],
+      ['famille', 'de mama', 'la maman'],
+      ['famille', 'de vader', 'le père'],
+      ['famille', 'de papa', 'le papa'],
+      ['famille', 'de man, de echtgenoot', 'le mari'],
+      ['famille', 'de vrouw, de echtgenote', 'la femme'],
+      ['famille', 'het kind', "l'enfant"],
+      ['famille', 'de dochter', 'la fille'],
+      ['famille', 'de zoon', 'le fils'],
+      ['famille', 'de zus', 'la sœur / la soeur'],
+      ['famille', 'de broer', 'le frère'],
+      ['famille', 'de baby', 'le bébé'],
+      ['famille', 'de grootouders', 'les grands-parents'],
+      ['famille', 'de grootmoeder', 'la grand-mère'],
+      ['famille', 'de grootvader', 'le grand-père'],
+      ['famille', 'de kleinkinderen', 'les petits-enfants'],
+      ['famille', 'de kleindochter', 'la petite-fille'],
+      ['famille', 'de kleinzoon', 'le petit-fils'],
+      ['famille', 'de tante', 'la tante'],
+      ['famille', 'de oom', "l'oncle"],
+      ['famille', 'de nicht (dochter van tante/oom)', 'la cousine'],
+      ['famille', 'de neef (zoon van tante/oom)', 'le cousin'],
+      ['famille', 'de nicht (dochter van broer/zus)', 'la nièce'],
+      ['famille', 'de neef (zoon van broer/zus)', 'le neveu'],
+      ['famille', 'de stiefmoeder, de schoonmoeder', 'la belle-mère'],
+      ['famille', 'de stiefvader, de schoonvader', 'le beau-père'],
+      ['famille', 'de stiefzus, de schoonzus', 'la belle-sœur / la belle-soeur'],
+      ['famille', 'de stiefbroer, de schoonbroer', 'le beau-frère'],
+      ['famille', 'de halfzus', 'la demi-sœur / la demi-soeur'],
+      ['famille', 'de halfbroer', 'le demi-frère'],
+
+      // CATEGORIE 5: Les hobbys des professeurs (32 items)
+      ['hobbys', 'het voetbal', 'le foot / le football'],
+      ['hobbys', 'het basketbal', 'le basket'],
+      ['hobbys', 'het tennis', 'le tennis'],
+      ['hobbys', 'het badminton', 'le badminton'],
+      ['hobbys', 'het petanquen', 'la pétanque'],
+      ['hobbys', 'het volleybal', 'le volley'],
+      ['hobbys', 'het skiën', 'le ski'],
+      ['hobbys', 'het snowboarden', 'le snowboard'],
+      ['hobbys', 'het dansen', 'la danse'],
+      ['hobbys', 'het paardrijden', "l'équitation"],
+      ['hobbys', 'het wielrennen', 'le cyclisme'],
+      ['hobbys', 'het turnen', 'la gymnastique'],
+      ['hobbys', 'de atletiek', "l'athlétisme"],
+      ['hobbys', 'het judo', 'le judo'],
+      ['hobbys', 'het mountainbiken', 'le VTT'],
+      ['hobbys', 'het zwemmen', 'la natation'],
+      ['hobbys', 'het boksen', 'la boxe'],
+      ['hobbys', 'de piano', 'le piano'],
+      ['hobbys', 'de (blok)fluit', 'la flûte'],
+      ['hobbys', 'de accordeon', "l'accordéon"],
+      ['hobbys', 'het drumstel, het slagwerk', 'la batterie'],
+      ['hobbys', 'de trompet', 'la trompette'],
+      ['hobbys', 'de gitaar', 'la guitare'],
+      ['hobbys', 'kruiswoordraadsels maken', 'faire des mots croisés'],
+      ['hobbys', 'puzzelen', 'faire des puzzles'],
+      ['hobbys', 'gezelschapsspelletjes spelen', 'jouer aux jeux de société'],
+      ['hobbys', 'computerspelletjes spelen', 'jouer aux jeux vidéo'],
+      ['hobbys', 'shoppen', 'faire du shopping'],
+      ['hobbys', 'chatten', 'chatter'],
+      ['hobbys', 'tv-kijken', 'regarder la télé'],
+      ['hobbys', 'lezen', 'lire'],
+      ['hobbys', 'naar de bioscoop gaan', 'aller au cinéma'],
+
+      // CATEGORIE 6: Les verbes réguliers et irréguliers (52 items)
+      ['verbes', 'dol zijn op', 'adorer'],
+      ['verbes', 'helpen', 'aider'],
+      ['verbes', 'houden van', 'aimer'],
+      ['verbes', 'aankomen', 'arriver'],
+      ['verbes', 'zingen', 'chanter'],
+      ['verbes', 'chatten', 'chatter'],
+      ['verbes', 'zoeken', 'chercher'],
+      ['verbes', 'beginnen', 'commencer'],
+      ['verbes', 'tellen, rekenen', 'compter'],
+      ['verbes', 'verbeteren, corrigeren', 'corriger'],
+      ['verbes', 'dansen', 'danser'],
+      ['verbes', 'vragen', 'demander'],
+      ['verbes', 'tekenen', 'dessiner'],
+      ['verbes', 'haten', 'détester'],
+      ['verbes', 'geven', 'donner'],
+      ['verbes', 'luisteren naar', 'écouter'],
+      ['verbes', 'uitwissen', 'effacer'],
+      ['verbes', 'binnenkomen', 'entrer'],
+      ['verbes', 'studeren', 'étudier'],
+      ['verbes', 'sluiten', 'fermer'],
+      ['verbes', 'wonen', 'habiter'],
+      ['verbes', 'spelen', 'jouer'],
+      ['verbes', 'eten', 'manger'],
+      ['verbes', 'tonen', 'montrer'],
+      ['verbes', 'zwemmen', 'nager'],
+      ['verbes', 'vergeten', 'oublier'],
+      ['verbes', 'praten', 'parler'],
+      ['verbes', 'plaatsen', 'placer'],
+      ['verbes', 'huilen', 'pleurer'],
+      ['verbes', 'verkiezen', 'préférer'],
+      ['verbes', 'uitspreken', 'prononcer'],
+      ['verbes', 'vertellen', 'raconter'],
+      ['verbes', 'kijken naar', 'regarder'],
+      ['verbes', 'ontmoeten', 'rencontrer'],
+      ['verbes', 'terug naar huis gaan, terugkeren', 'rentrer'],
+      ['verbes', 'blijven', 'rester'],
+      ['verbes', 'werken', 'travailler'],
+      ['verbes', 'vinden', 'trouver'],
+      ['verbes', 'bezoeken', 'visiter'],
+      ['verbes', 'gaan', 'aller'],
+      ['verbes', 'hebben', 'avoir'],
+      ['verbes', 'worden', 'devenir'],
+      ['verbes', 'moeten', 'devoir'],
+      ['verbes', 'zijn', 'être'],
+      ['verbes', 'doen, maken', 'faire'],
+      ['verbes', 'mogen, kunnen', 'pouvoir'],
+      ['verbes', 'onthouden', 'retenir'],
+      ['verbes', 'terugkomen', 'revenir'],
+      ['verbes', 'weten', 'savoir'],
+      ['verbes', '(vast)houden', 'tenir'],
+      ['verbes', 'komen', 'venir'],
+      ['verbes', 'willen', 'vouloir'],
+    ];
+
+    const WORDS = RAW_DATA.map((row, index) => ({
+      id: `${row[0]}_${index}`,
+      cat: row[0],
+      nl: row[1],
+      fr: row[2],
+    }));
+
+    const STORAGE_KEY = 'menno_frans_progress_v1';
+    const ACCENTS = ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'î', 'ï', 'ô', 'ù', 'û', 'œ'];
+
+    // =========================================================================
+    // 2. APPLICATIESTATUS & LOCALSTORAGE
+    // =========================================================================
+    let progress = loadProgress();
+    let selectedCats = new Set(CATEGORIES.map(c => c.id));
+    let currentMode = 'type';      // 'type' | 'mc' | 'flash'
+    let currentDirection = 'nl-fr'; // 'nl-fr' | 'fr-nl' | 'mixed'
+
+    let session = null; // { queue: [], totalInitial: 0, answeredCount: 0, correct: 0, wrong: 0, current: null, currentDir: 'nl-fr', awaitingNext: false, label: '' }
+    let pendingResetTarget = null;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {
+        // Negeer opslagfouten in privémodus
+      }
+    }
+
+    function getWordStat(id) {
+      if (!progress[id]) {
+        return { correct: 0, wrong: 0, streak: 0, status: 'nieuw' };
+      }
+      return progress[id];
+    }
+
+    /**
+     * Werkt de voortgang van een woord bij volgens het adaptieve algoritme:
+     * - Fout: streak = 0, status = 'fout'.
+     * - Juist: streak++. Als status 'fout' was, pas 'gekend' bij streak >= 2.
+     *          Als status 'nieuw' was, direct 'gekend'.
+     */
+    function recordResult(id, isCorrect) {
+      const st = getWordStat(id);
+      if (isCorrect) {
+        st.correct += 1;
+        st.streak += 1;
+        if (st.status === 'fout') {
+          if (st.streak >= 2) {
+            st.status = 'gekend';
+          }
+        } else {
+          st.status = 'gekend';
+        }
+      } else {
+        st.wrong += 1;
+        st.streak = 0;
+        st.status = 'fout';
+      }
+      progress[id] = st;
+      saveProgress();
+    }
+
+    // =========================================================================
+    // 3. NAVIGATIE & DASHBOARD RENDERING
+    // =========================================================================
+    function switchView(view) {
+      ['dashboard', 'practice', 'list'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`nav-${v}`);
+        if (v === view) {
+          btn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      if (view === 'dashboard') renderDashboard();
+      if (view === 'list') renderWordList();
+      if (view === 'practice') {
+        if (!session) {
+          document.getElementById('practice-empty').classList.remove('hidden');
+          document.getElementById('practice-active').classList.add('hidden');
+          document.getElementById('practice-done').classList.add('hidden');
+        }
+      }
+    }
+
+    function renderDashboard() {
+      let total = WORDS.length;
+      let known = 0;
+      let wrong = 0;
+      let fresh = 0;
+
+      WORDS.forEach(w => {
+        const st = getWordStat(w.id).status;
+        if (st === 'gekend') known++;
+        else if (st === 'fout') wrong++;
+        else fresh++;
+      });
+
+      const pct = total ? Math.round((known / total) * 100) : 0;
+      document.getElementById('dash-total-pct').textContent = `${pct}% gekend (${known}/${total})`;
+      document.getElementById('dash-total-bar').style.width = `${pct}%`;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-known').textContent = known;
+      document.getElementById('stat-wrong').textContent = wrong;
+      document.getElementById('stat-new').textContent = fresh;
+
+      // Foute woorden banner
+      const alertBox = document.getElementById('wrong-alert-box');
+      if (wrong > 0) {
+        alertBox.classList.remove('hidden');
+        document.getElementById('wrong-alert-count').textContent = wrong;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      // Categoriekaarten
+      const grid = document.getElementById('category-grid');
+      grid.innerHTML = '';
+
+      CATEGORIES.forEach(cat => {
+        const items = WORDS.filter(w => w.cat === cat.id);
+        let cKnown = 0, cWrong = 0;
+        items.forEach(w => {
+          const st = getWordStat(w.id).status;
+          if (st === 'gekend') cKnown++;
+          else if (st === 'fout') cWrong++;
+        });
+        const cPct = Math.round((cKnown / items.length) * 100);
+        const isChecked = selectedCats.has(cat.id);
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl border-2 p-4 transition cursor-pointer select-none ${
+          isChecked ? 'border-indigo-500 bg-indigo-50/40' : 'border-slate-200 bg-white hover:border-slate-300'
+        }`;
+        card.onclick = () => toggleCategory(cat.id);
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleCategory('${cat.id}')" class="mt-1 w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+              <div>
+                <div class="font-bold text-slate-900 text-sm leading-snug">${cat.title}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${cat.subtitle} • ${items.length} items</div>
+              </div>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); openResetModal('${cat.id}')" title="Categorie resetten" class="text-xs text-slate-400 hover:text-rose-600 font-medium px-1.5 py-0.5 rounded">
+              Reset
+            </button>
+          </div>
+          <div class="mt-3">
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-emerald-600">${cKnown} gekend (${cPct}%)</span>
+              ${cWrong > 0 ? `<span class="text-rose-600">${cWrong} fout</span>` : `<span class="text-slate-400">${items.length - cKnown} nieuw</span>`}
+            </div>
+            <div class="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${cPct}%"></div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      updateOptionButtons();
+    }
+
+    function toggleCategory(catId) {
+      if (selectedCats.has(catId)) selectedCats.delete(catId);
+      else selectedCats.add(catId);
+      document.getElementById('start-error').classList.add('hidden');
+      renderDashboard();
+    }
+
+    function selectAllCategories(selectAll) {
+      if (selectAll) selectedCats = new Set(CATEGORIES.map(c => c.id));
+      else selectedCats.clear();
+      document.getElementById('start-error').classList.add('hidden');
+      renderDashboard();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      updateOptionButtons();
+    }
+
+    function setDirection(dir) {
+      currentDirection = dir;
+      updateOptionButtons();
+    }
+
+    function updateOptionButtons() {
+      ['type', 'mc', 'flash'].forEach(m => {
+        const el = document.getElementById(`mode-${m}`);
+        if (m === currentMode) {
+          el.className = 'mode-btn px-3 py-2.5 rounded-xl text-sm font-bold border-2 border-indigo-600 bg-indigo-50 text-indigo-700 transition';
+        } else {
+          el.className = 'mode-btn px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+        }
+      });
+
+      ['nl-fr', 'fr-nl', 'mixed'].forEach(d => {
+        const el = document.getElementById(`dir-${d}`);
+        if (d === currentDirection) {
+          el.className = 'dir-btn px-3 py-2.5 rounded-xl text-sm font-bold border-2 border-indigo-600 bg-indigo-50 text-indigo-700 transition';
+        } else {
+          el.className = 'dir-btn px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. OEFENSESSIE STARTEN & ADAPTIEVE WACHTRIJ
+    // =========================================================================
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startSession(type) {
+      const errEl = document.getElementById('start-error');
+      errEl.classList.add('hidden');
+
+      let pool = [];
+      let label = 'Slim trainen';
+
+      if (type === 'wrong-only') {
+        pool = shuffle(WORDS.filter(w => getWordStat(w.id).status === 'fout'));
+        label = 'Alleen foute woorden';
+        if (pool.length === 0) {
+          errEl.textContent = 'Je hebt momenteel geen foute woorden meer. Goed bezig!';
+          errEl.classList.remove('hidden');
+          return;
+        }
+      } else {
+        if (selectedCats.size === 0) {
+          errEl.textContent = 'Vink minstens één categorie aan om te oefenen.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const catWords = WORDS.filter(w => selectedCats.has(w.cat));
+
+        if (type === 'smart') {
+          // Foute woorden eerst, dan nieuwe woorden. Gekende woorden worden overgeslagen.
+          const wrongWords = shuffle(catWords.filter(w => getWordStat(w.id).status === 'fout'));
+          const newWords = shuffle(catWords.filter(w => getWordStat(w.id).status === 'nieuw'));
+          pool = [...wrongWords, ...newWords];
+          label = 'Slim trainen';
+
+          if (pool.length === 0) {
+            errEl.textContent = 'Alle woorden in de gekozen categorieën zijn al gekend! Klik op "Alles herhalen" om ze toch nog eens te testen.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+        } else {
+          pool = shuffle(catWords);
+          label = 'Alles herhalen';
+        }
+      }
+
+      session = {
+        queue: pool,
+        totalInitial: pool.length,
+        answeredCount: 0,
+        correct: 0,
+        wrong: 0,
+        current: null,
+        currentDir: 'nl-fr',
+        awaitingNext: false,
+        label,
+      };
+
+      document.getElementById('practice-empty').classList.add('hidden');
+      document.getElementById('practice-done').classList.add('hidden');
+      document.getElementById('practice-active').classList.remove('hidden');
+      document.getElementById('session-badge').textContent = label;
+
+      switchView('practice');
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      if (!session) return;
+
+      if (session.queue.length === 0) {
+        finishSession();
+        return;
+      }
+
+      session.current = session.queue.shift();
+      session.awaitingNext = false;
+
+      if (currentDirection === 'mixed') {
+        session.currentDir = Math.random() < 0.5 ? 'nl-fr' : 'fr-nl';
+      } else {
+        session.currentDir = currentDirection;
+      }
+
+      updateSessionHeader();
+      renderCurrentQuestion();
+    }
+
+    function updateSessionHeader() {
+      const catObj = CATEGORIES.find(c => c.id === session.current.cat);
+      document.getElementById('session-cat-name').textContent = catObj ? catObj.title : '';
+      document.getElementById('session-remaining').textContent = session.queue.length + 1;
+      document.getElementById('session-correct').textContent = session.correct;
+      document.getElementById('session-wrong').textContent = session.wrong;
+
+      const doneSteps = session.correct;
+      const totalSteps = Math.max(session.totalInitial, doneSteps + session.queue.length + 1);
+      const pct = Math.min(100, Math.round((doneSteps / totalSteps) * 100));
+      document.getElementById('session-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderCurrentQuestion() {
+      const word = session.current;
+      const stat = getWordStat(word.id);
+      const isNlToFr = session.currentDir === 'nl-fr';
+
+      const promptText = isNlToFr ? word.nl : word.fr;
+      const answerText = isNlToFr ? word.fr : word.nl;
+
+	  if (currentMode === 'flash')
+	  {
+	    document.getElementById('card-standard').classList.add('hidden');
+	    document.getElementById('card-flash').classList.remove('hidden');
+  
+        const inner = document.getElementById('flash-inner');
+	    inner.style.transition = 'none';
+	    inner.classList.remove('rotate-y-180');
+	    void inner.offsetWidth; // Forceert een reflow zodat de reset meteen gebeurt
+	    inner.style.transition = '';
+
+	    document.getElementById('flash-actions').classList.add('hidden');
+	    document.getElementById('flash-flip-hint').classList.remove('hidden');
+
+	    document.getElementById('flash-front-label').textContent = isNlToFr ? 'Nederlands' : 'Frans';
+	    document.getElementById('flash-front-text').textContent = promptText;
+	    document.getElementById('flash-back-label').textContent = isNlToFr ? 'Frans' : 'Nederlands';
+	    document.getElementById('flash-back-text').textContent = answerText;
+	    return;
+	  }
+      document.getElementById('card-flash').classList.add('hidden');
+      document.getElementById('card-standard').classList.remove('hidden');
+
+      document.getElementById('q-direction-label').textContent = isNlToFr ? 'Vertaal naar het Frans' : 'Vertaal naar het Nederlands';
+      document.getElementById('q-prompt').textContent = promptText;
+      document.getElementById('q-audio-prompt').classList.toggle('hidden', isNlToFr);
+
+      // Status pill
+      const pill = document.getElementById('q-status-pill');
+      if (stat.status === 'fout') {
+        pill.textContent = `Extra oefenen (reeks: ${stat.streak}/2)`;
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700';
+      } else if (stat.status === 'gekend') {
+        pill.textContent = 'Gekend';
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700';
+      } else {
+        pill.textContent = 'Nieuw';
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600';
+      }
+
+      document.getElementById('feedback-box').classList.add('hidden');
+
+      if (currentMode === 'type') {
+        document.getElementById('area-type').classList.remove('hidden');
+        document.getElementById('area-mc').classList.add('hidden');
+
+        const input = document.getElementById('type-input');
+        input.value = '';
+        input.disabled = false;
+        input.classList.remove('border-emerald-500', 'border-rose-500', 'bg-slate-50');
+        document.getElementById('btn-check').disabled = false;
+        document.getElementById('btn-dont-know').disabled = false;
+        document.getElementById('accent-bar').classList.toggle('hidden', !isNlToFr);
+        setTimeout(() => input.focus(), 50);
+      } else if (currentMode === 'mc') {
+        document.getElementById('area-type').classList.add('hidden');
+        document.getElementById('area-mc').classList.remove('hidden');
+        renderMultipleChoice(word, isNlToFr);
+      }
+    }
+
+    // =========================================================================
+    // 5. SPELLINGCONTROLE & SPECIFIEKE FEEDBACK
+    // =========================================================================
+    function normalizeBasic(str) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/œ/g, 'oe')
+        .replace(/[’`]/g, "'")
+        .replace(/[.?!]+$/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function stripAccents(str) {
+      return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function stripFrenchArticle(str) {
+      return str.replace(/^(un |une |des |le |la |les |l'|de la |du |d')/i, '').trim();
+    }
+
+    function evaluateTypedAnswer(userInput, targetRaw, isNlToFr) {
+      const userNorm = normalizeBasic(userInput);
+      if (!userNorm) return { correct: false, hint: null };
+
+      // Splits geldige alternatieven op ' / ' (maar let op zinnen met slash binnenin, we nemen ook de volledige zin mee)
+      const alternatives = [targetRaw];
+      if (targetRaw.includes(' / ')) {
+        targetRaw.split(' / ').forEach(part => {
+          if (part.trim().length > 1) alternatives.push(part.trim());
+        });
+      }
+
+      // 1. Exacte match (zonder hoofdletters/eindleestekens, oe = œ)
+      for (const alt of alternatives) {
+        if (userNorm === normalizeBasic(alt)) {
+          return { correct: true, hint: null };
+        }
+      }
+
+      // 2. Controleer of alleen een accent fout/vergeten is (bij NL -> FR)
+      if (isNlToFr) {
+        const userNoAcc = stripAccents(userNorm);
+        for (const alt of alternatives) {
+          if (userNoAcc === stripAccents(normalizeBasic(alt))) {
+            return {
+              correct: false,
+              hint: 'Bijna! Je spelling klopt, maar let goed op de Franse accenten.',
+            };
+          }
+        }
+
+        // 3. Controleer of alleen het lidwoord fout of vergeten is
+        const userNoArt = stripFrenchArticle(userNorm);
+        for (const alt of alternatives) {
+          const altNorm = normalizeBasic(alt);
+          const altNoArt = stripFrenchArticle(altNorm);
+          if (altNoArt !== altNorm && userNoArt === altNoArt) {
+            return {
+              correct: false,
+              hint: 'Het woord zelf is juist, maar let op het juiste Franse lidwoord (un/une/le/la/l\'/les/des)!',
+            };
+          }
+        }
+      }
+
+      return { correct: false, hint: null };
+    }
+
+    function checkTypedAnswer() {
+      if (!session || session.awaitingNext) return;
+      const input = document.getElementById('type-input');
+      const isNlToFr = session.currentDir === 'nl-fr';
+      const target = isNlToFr ? session.current.fr : session.current.nl;
+
+      const result = evaluateTypedAnswer(input.value, target, isNlToFr);
+      handleAnswerOutcome(result.correct, result.hint);
+    }
+
+    function markDontKnow() {
+      if (!session || session.awaitingNext) return;
+      handleAnswerOutcome(false, 'Geen probleem! Bekijk het juiste antwoord goed, het komt zo meteen nog eens terug.');
+    }
+
+    // =========================================================================
+    // 6. MEERKEUZE & FLASHCARDS
+    // =========================================================================
+    function renderMultipleChoice(word, isNlToFr) {
+      const container = document.getElementById('area-mc');
+      container.innerHTML = '';
+
+      const sameCat = WORDS.filter(w => w.cat === word.cat && w.id !== word.id);
+      const distractors = shuffle(sameCat).slice(0, 3);
+      const options = shuffle([word, ...distractors]);
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mc-opt w-full text-left px-4 py-3.5 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 font-semibold text-slate-800 transition text-sm sm:text-base';
+        btn.textContent = isNlToFr ? opt.fr : opt.nl;
+        btn.dataset.id = opt.id;
+        btn.onclick = () => selectMcOption(btn, opt.id === word.id);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectMcOption(clickedBtn, isCorrect) {
+      if (!session || session.awaitingNext) return;
+
+      document.querySelectorAll('.mc-opt').forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.id === session.current.id) {
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      handleAnswerOutcome(isCorrect, null);
+    }
+
+    function flipFlashcard() {
+      const inner = document.getElementById('flash-inner');
+      const isFlipped = inner.classList.toggle('rotate-y-180');
+      if (isFlipped) {
+        document.getElementById('flash-actions').classList.remove('hidden');
+        document.getElementById('flash-flip-hint').classList.add('hidden');
+      }
+    }
+
+    function answerFlashcard(isCorrect) {
+      if (!session) return;
+      recordResult(session.current.id, isCorrect);
+      if (isCorrect) {
+        session.correct++;
+      } else {
+        session.wrong++;
+        requeueCurrentWord();
+      }
+      nextQuestion();
+    }
+
+    // =========================================================================
+    // 7. ANTWOORD VERWERKEN & HERHALING IN WACHTRIJ
+    // =========================================================================
+    function requeueCurrentWord() {
+      // Plaats het foute woord 2 of 3 plaatsen verder in de wachtrij
+      const insertIndex = Math.min(session.queue.length, 2 + Math.floor(Math.random() * 2));
+      session.queue.splice(insertIndex, 0, session.current);
+    }
+
+    function handleAnswerOutcome(isCorrect, customHint) {
+      session.awaitingNext = true;
+      recordResult(session.current.id, isCorrect);
+
+      const isNlToFr = session.currentDir === 'nl-fr';
+      const correctAnswer = isNlToFr ? session.current.fr : session.current.nl;
+
+      if (currentMode === 'type') {
+        const input = document.getElementById('type-input');
+        input.disabled = true;
+        input.classList.add(isCorrect ? 'border-emerald-500' : 'border-rose-500', 'bg-slate-50');
+        document.getElementById('btn-check').disabled = true;
+        document.getElementById('btn-dont-know').disabled = true;
+      }
+
+      const box = document.getElementById('feedback-box');
+      const title = document.getElementById('feedback-title');
+      const detail = document.getElementById('feedback-detail');
+      const requeueNote = document.getElementById('feedback-requeue-note');
+
+      box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+      if (isCorrect) {
+        session.correct++;
+        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+        title.textContent = 'Juist! Goed gedaan.';
+        detail.innerHTML = `Antwoord: <span class="font-bold">${correctAnswer}</span>`;
+        requeueNote.classList.add('hidden');
+      } else {
+        session.wrong++;
+        requeueCurrentWord();
+        box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+        title.textContent = 'Niet helemaal juist';
+        detail.innerHTML = `${customHint ? `<div class="mb-1 font-medium">${customHint}</div>` : ''}Juiste antwoord: <span class="font-bold text-slate-900">${correctAnswer}</span>`;
+        requeueNote.classList.remove('hidden');
+      }
+
+      updateSessionHeader();
+    }
+
+    function finishSession() {
+      document.getElementById('practice-active').classList.add('hidden');
+      document.getElementById('practice-done').classList.remove('hidden');
+      document.getElementById('done-correct').textContent = session.correct;
+      document.getElementById('done-wrong').textContent = session.wrong;
+
+      const stillWrong = WORDS.filter(w => getWordStat(w.id).status === 'fout').length;
+      document.getElementById('done-wrong-btn').classList.toggle('hidden', stillWrong === 0);
+      session = null;
+    }
+
+    // =========================================================================
+    // 8. ACCENTKNOPPEN, UITSPRAAK (WEB SPEECH API) & SNELTOETSEN
+    // =========================================================================
+    function initAccentBar() {
+      const bar = document.getElementById('accent-bar');
+      ACCENTS.forEach(char => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = char;
+        btn.className = 'w-9 h-9 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 font-bold text-slate-700 text-sm transition';
+        btn.onclick = () => insertAccent(char);
+        bar.appendChild(btn);
+      });
+    }
+
+    function insertAccent(char) {
+      const input = document.getElementById('type-input');
+      if (input.disabled) return;
+      const start = input.selectionStart || input.value.length;
+      const end = input.selectionEnd || input.value.length;
+      input.value = input.value.slice(0, start) + char + input.value.slice(end);
+      input.focus();
+      input.setSelectionRange(start + 1, start + 1);
+    }
+
+    function speakFrench(text) {
+      if (!('speechSynthesis' in window)) return;
+      // Spreek bij meerdere opties alleen de eerste variant uit voor natuurlijkheid
+      const cleanText = text.split(' / ')[0].trim();
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = 'fr-FR';
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentFrench() {
+      if (session && session.current) {
+        speakFrench(session.current.fr);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('view-practice').classList.contains('hidden')) return;
+      if (!session) return;
+
+      if (currentMode === 'type' && e.key === 'Enter') {
+        e.preventDefault();
+        if (session.awaitingNext) nextQuestion();
+        else checkTypedAnswer();
+      } else if (currentMode === 'mc' && e.key === 'Enter' && session.awaitingNext) {
+        e.preventDefault();
+        nextQuestion();
+      } else if (currentMode === 'flash' && e.code === 'Space') {
+        e.preventDefault();
+        flipFlashcard();
+      }
+    });
+
+    // =========================================================================
+    // 9. WOORDENLIJST & STATISTIEKENTABEL
+    // =========================================================================
+    function initListCategoryFilter() {
+      const sel = document.getElementById('list-cat-filter');
+      CATEGORIES.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.title;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderWordList() {
+      const query = document.getElementById('list-search').value.trim().toLowerCase();
+      const catFilter = document.getElementById('list-cat-filter').value;
+      const statusFilter = document.getElementById('list-status-filter').value;
+
+      const filtered = WORDS.filter(w => {
+        if (catFilter !== 'all' && w.cat !== catFilter) return false;
+        const st = getWordStat(w.id).status;
+        if (statusFilter !== 'all' && st !== statusFilter) return false;
+        if (query && !w.nl.toLowerCase().includes(query) && !w.fr.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      document.getElementById('list-count').textContent = filtered.length;
+      const tbody = document.getElementById('word-table-body');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Geen woorden gevonden voor deze filter.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(w => {
+        const st = getWordStat(w.id);
+        let badge = `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-600">Nieuw</span>`;
+        if (st.status === 'gekend') {
+          badge = `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700">Gekend</span>`;
+        } else if (st.status === 'fout') {
+          badge = `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-700">Fout (${st.streak}/2)</span>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-medium text-slate-800">${w.nl}</td>
+          <td class="py-3 px-4 font-semibold text-indigo-900">${w.fr}</td>
+          <td class="py-3 px-3 text-center text-xs font-bold whitespace-nowrap">
+            <span class="text-emerald-600">${st.correct}</span> / <span class="text-rose-600">${st.wrong}</span>
+          </td>
+          <td class="py-3 px-3 text-center whitespace-nowrap">${badge}</td>
+          <td class="py-3 px-3 text-center">
+            <button type="button" onclick="speakFrench('${w.fr.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg hover:bg-indigo-50 text-indigo-600 transition" title="Uitspraak beluisteren">
+              🔊
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 10. RESET MODAL
+    // =========================================================================
+    function openResetModal(target) {
+      pendingResetTarget = target;
+      const textEl = document.getElementById('reset-modal-text');
+      if (target === 'all') {
+        textEl.textContent = 'Weet je zeker dat je de volledige voortgang voor alle 256 woorden wilt wissen?';
+      } else {
+        const cat = CATEGORIES.find(c => c.id === target);
+        textEl.textContent = `Weet je zeker dat je de voortgang voor "${cat ? cat.title : target}" wilt wissen?`;
+      }
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      pendingResetTarget = null;
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      if (pendingResetTarget === 'all') {
+        progress = {};
+      } else if (pendingResetTarget) {
+        WORDS.filter(w => w.cat === pendingResetTarget).forEach(w => {
+          delete progress[w.id];
+        });
+      }
+      saveProgress();
+      closeResetModal();
+      renderDashboard();
+    }
+
+    // =========================================================================
+    // 11. INITIALISATIE
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initAccentBar();
+      initListCategoryFilter();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
