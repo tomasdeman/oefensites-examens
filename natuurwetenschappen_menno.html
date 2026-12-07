@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Natuurwetenschappen Examentrainer — Menno</title>
+  <script>const APP_VERSION = '1.11';</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,16 +25,22 @@
       font-family: 'Inter', system-ui, sans-serif;
     }
     .perspective {
+      -webkit-perspective: 1000px;
       perspective: 1000px;
     }
     .preserve-3d {
+      -webkit-transform-style: preserve-3d;
       transform-style: preserve-3d;
     }
     .backface-hidden {
+      -webkit-backface-visibility: hidden;
       backface-visibility: hidden;
+      -webkit-transform: translateZ(1px);
+      transform: translateZ(1px);
     }
     .rotate-y-180 {
-      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg) translateZ(1px);
+      transform: rotateY(180deg) translateZ(1px);
     }
     @keyframes popIn {
       0% { opacity: 0; transform: translateY(6px) scale(0.98); }
@@ -91,7 +98,10 @@
           NW
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Natuurwetenschappen Examentrainer</h1>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Natuurwetenschappen Examentrainer</h1>
+            <span class="app-version text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200"></span>
+          </div>
           <p class="text-xs text-slate-500 font-medium">Menno • 1e middelbaar • 1e semester • GO! atheneum Mariakerke</p>
         </div>
       </div>
@@ -2447,7 +2457,12 @@ function importSyncCode()
     // =========================================================================
     // 8. INITIALISATIE
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', () =>
+    {
+      document.querySelectorAll('.app-version').forEach(el =>
+      {
+        el.textContent = `v${APP_VERSION}`;
+      });
       initListCategoryFilter();
       renderDashboard();
       renderChecklist();
