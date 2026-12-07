@@ -1823,20 +1823,26 @@
 
         const optList = document.getElementById('flash-front-options');
         optList.innerHTML = '';
-        if (item.options && item.options.length > 0)
+        const needsChoicesOnFlash = /van deze|Welke reeks/i.test(item.q);
+        if (needsChoicesOnFlash && item.options && item.options.length > 0)
         {
-          const letters = ['A', 'B', 'C', 'D'];
+          optList.className = 'mt-5 w-full max-w-lg text-left bg-slate-50/90 border border-slate-200/70 rounded-xl px-4 py-3 space-y-1.5';
+          const caption = document.createElement('div');
+          caption.className = 'text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1';
+          caption.textContent = 'Gegeven voorbeelden (kies in gedachten en draai om):';
+          optList.appendChild(caption);
+
           const shuffledFlashOpts = shuffle(item.options);
-          shuffledFlashOpts.forEach((optText, idx) =>
+          shuffledFlashOpts.forEach(optText =>
           {
             const li = document.createElement('li');
-            li.className = 'flex items-start gap-2.5 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-sm text-slate-700 font-medium';
-            const badge = document.createElement('span');
-            badge.className = 'w-5 h-5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5';
-            badge.textContent = letters[idx] || (idx + 1);
+            li.className = 'flex items-start gap-2 text-sm text-slate-600';
+            const bullet = document.createElement('span');
+            bullet.className = 'text-emerald-600 font-bold select-none';
+            bullet.textContent = '•';
             const span = document.createElement('span');
             span.textContent = optText;
-            li.appendChild(badge);
+            li.appendChild(bullet);
             li.appendChild(span);
             optList.appendChild(li);
           });
@@ -1844,7 +1850,7 @@
         }
         else
         {
-          optList.classList.add('hidden');
+          optList.className = 'hidden';
         }
 
         document.getElementById('flash-back-text').textContent = item.a;
