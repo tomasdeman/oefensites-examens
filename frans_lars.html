@@ -1,0 +1,3300 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frans Examentrainer — Lars (3LAWE)</title>
+  <script>const APP_VERSION = '1.2';</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config =
+    {
+      theme:
+      {
+        extend:
+        {
+          fontFamily:
+          {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body
+    {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .perspective
+    {
+      -webkit-perspective: 1000px;
+      perspective: 1000px;
+    }
+    .preserve-3d
+    {
+      -webkit-transform-style: preserve-3d;
+      transform-style: preserve-3d;
+    }
+    .backface-hidden
+    {
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      -webkit-transform: translateZ(1px);
+      transform: translateZ(1px);
+    }
+    .rotate-y-180
+    {
+      -webkit-transform: rotateY(180deg) translateZ(1px);
+      transform: rotateY(180deg) translateZ(1px);
+    }
+    @keyframes popIn
+    {
+      0% { opacity: 0; transform: translateY(6px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop
+    {
+      animation: popIn 0.2s ease-out forwards;
+    }
+
+    @media print
+    {
+      body
+      {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      header,
+      #view-dashboard,
+      #view-practice,
+      #reset-modal,
+      #sync-modal,
+      .no-print
+      {
+        display: none !important;
+      }
+      #view-list
+      {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      main
+      {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .print-header
+      {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Navigatiebalk -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="index.html" title="Terug naar overzicht" class="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm transition">
+          FR
+        </a>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Frans Examentrainer</h1>
+            <span class="app-version text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200"></span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Lars • 3LAWE • Défi 1 (Mission 1–3, Kleuren & Prépositions)</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl gap-1">
+        <button id="nav-dashboard" onclick="switchView('dashboard')" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+          Dashboard
+        </button>
+        <button id="nav-practice" onclick="switchView('practice')" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Oefenen
+        </button>
+        <button id="nav-list" onclick="switchView('list')" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Woordenlijst & Grammatica
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hoofdinhoud -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="space-y-6">
+
+      <!-- Voortgangsbanner -->
+      <div class="bg-gradient-to-br from-indigo-700 via-indigo-600 to-blue-600 rounded-2xl p-5 sm:p-7 text-white shadow-md">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <a href="index.html" class="text-xs font-semibold bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-xl transition">
+            &larr; Overzicht
+          </a>
+          <div class="flex items-center gap-2">
+            <button onclick="openSyncModal()" class="text-xs font-semibold bg-white/15 hover:bg-white/25 text-white px-3.5 py-1.5 rounded-xl transition">
+              Overzetten
+            </button>
+            <button onclick="openResetModal('all')" class="text-xs font-semibold bg-white/15 hover:bg-white/25 text-white px-3.5 py-1.5 rounded-xl transition">
+              Alles resetten
+            </button>
+          </div>
+        </div>
+
+        <!-- Totale voortgangsbalk -->
+        <div class="mb-5">
+          <div class="flex justify-between text-xs font-semibold mb-1.5 text-indigo-100">
+            <span>Totale examenvoortgang</span>
+            <span id="dash-total-pct">0% gekend</span>
+          </div>
+          <div class="w-full h-3 bg-indigo-950/35 rounded-full overflow-hidden">
+            <div id="dash-total-bar" class="h-full bg-sky-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 4 Stat-kaarten -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5">
+            <div class="text-xs text-indigo-100 font-medium">Totaal oefenitems</div>
+            <div id="stat-total" class="text-2xl font-extrabold mt-0.5">0</div>
+          </div>
+          <div class="bg-sky-400/20 border border-sky-200/30 rounded-xl p-3.5">
+            <div class="text-xs text-sky-100 font-medium">Gekend</div>
+            <div id="stat-known" class="text-2xl font-extrabold text-sky-100 mt-0.5">0</div>
+          </div>
+          <div class="bg-rose-500/25 border border-rose-300/30 rounded-xl p-3.5">
+            <div class="text-xs text-rose-100 font-medium">Fout / Extra oefenen</div>
+            <div id="stat-wrong" class="text-2xl font-extrabold text-rose-200 mt-0.5">0</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3.5">
+            <div class="text-xs text-indigo-100 font-medium">Nog nieuw</div>
+            <div id="stat-new" class="text-2xl font-extrabold mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Snelle actie: Alleen foute items -->
+      <div id="wrong-alert-box" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 font-bold text-lg">
+            !
+          </div>
+          <div>
+            <h3 class="font-bold text-rose-900">Extra aandacht nodig</h3>
+            <p class="text-sm text-rose-700 mt-0.5">
+              Je hebt momenteel <span id="wrong-alert-count" class="font-bold">0</span> item(s) die eerder fout gingen. Beantwoord ze 2 keer op rij juist om ze weg te werken.
+            </p>
+          </div>
+        </div>
+        <button onclick="startSession('wrong-only')" class="shrink-0 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-3 rounded-xl shadow-sm transition text-sm">
+          Alleen foute oefenen
+        </button>
+      </div>
+
+      <!-- Instellingen voor oefensessie -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-bold text-slate-900">Oefensessie instellen</h3>
+          <div class="flex gap-2">
+            <button onclick="selectAllCategories(true)" class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 px-2.5 py-1 rounded-lg hover:bg-indigo-50 transition">Alles aanvinken</button>
+            <button onclick="selectAllCategories(false)" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg hover:bg-slate-100 transition">Niets aanvinken</button>
+          </div>
+        </div>
+
+        <!-- Categorie-kaarten -->
+        <div id="category-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Dynamisch ingevuld door JS -->
+        </div>
+
+        <!-- Vertaalrichting (voor woordenschat) -->
+        <div class="pt-3 border-t border-slate-100">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Vertaalrichting (woordenschat)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" onclick="setDirection('both')" id="dir-both" class="dir-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition text-left">
+              <div class="font-bold">Beide richtingen</div>
+              <div class="text-xs opacity-80 mt-0.5">NL &rarr; FR én FR &rarr; NL gemengd</div>
+            </button>
+            <button type="button" onclick="setDirection('nl2fr')" id="dir-nl2fr" class="dir-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition text-left">
+              <div class="font-bold">Nederlands &rarr; Frans</div>
+              <div class="text-xs opacity-80 mt-0.5">Franse vertaling + lidwoord</div>
+            </button>
+            <button type="button" onclick="setDirection('fr2nl')" id="dir-fr2nl" class="dir-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition text-left">
+              <div class="font-bold">Frans &rarr; Nederlands</div>
+              <div class="text-xs opacity-80 mt-0.5">Betekenis herkennen/typen</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Oefenvorm -->
+        <div class="pt-3 border-t border-slate-100">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Oefenvorm</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" onclick="setMode('type')" id="mode-type" class="mode-btn px-4 py-3 rounded-xl text-sm font-semibold border transition text-left">
+              <div class="font-bold">Typen / Invullen</div>
+              <div class="text-xs opacity-80 mt-0.5">Typ de vertaling of vul het voorzetsel in.</div>
+            </button>
+            <button type="button" onclick="setMode('mc')" id="mode-mc" class="mode-btn px-4 py-3 rounded-xl text-sm font-semibold border transition text-left">
+              <div class="font-bold">Meerkeuze</div>
+              <div class="text-xs opacity-80 mt-0.5">Kies uit 4 mogelijkheden.</div>
+            </button>
+            <button type="button" onclick="setMode('flash')" id="mode-flash" class="mode-btn px-4 py-3 rounded-xl text-sm font-semibold border transition text-left">
+              <div class="font-bold">Flashcards</div>
+              <div class="text-xs opacity-80 mt-0.5">Draai om en beoordeel jezelf.</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Startknoppen -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="startSession('smart')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base">
+            <span>Slim trainen starten</span>
+            <span class="text-xs font-medium bg-indigo-500 px-2 py-0.5 rounded-md">Fout + Nieuw</span>
+          </button>
+          <button onclick="startSession('all')" class="sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-3.5 px-5 rounded-xl transition text-sm">
+            Alles herhalen (ook gekende)
+          </button>
+        </div>
+        <p id="start-error" class="hidden text-sm text-rose-600 font-medium"></p>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: OEFENEN ==================== -->
+    <section id="view-practice" class="hidden max-w-2xl mx-auto space-y-5">
+
+      <!-- Geen actieve sessie melding -->
+      <div id="practice-empty" class="hidden bg-white border border-slate-200 rounded-2xl p-8 text-center shadow-sm space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-2xl font-bold">
+          FR
+        </div>
+        <h2 class="text-xl font-bold text-slate-900">Nog geen oefening actief</h2>
+        <p class="text-slate-600 text-sm">Kies op het dashboard welke onderdelen je wil oefenen en druk op start.</p>
+        <button onclick="switchView('dashboard')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl transition">
+          Naar Dashboard
+        </button>
+      </div>
+
+      <!-- Actieve sessie -->
+      <div id="practice-active" class="hidden space-y-4">
+        <!-- Sessiebalk -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+            <div class="flex items-center gap-2">
+              <span id="session-badge" class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-bold">Slim trainen</span>
+              <span id="session-cat-name" class="truncate max-w-[180px] sm:max-w-xs"></span>
+            </div>
+            <div>
+              Nog <span id="session-remaining" class="text-slate-900 font-bold">0</span> te gaan
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="session-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2.5 text-xs">
+            <div class="flex gap-3 font-semibold">
+              <span class="text-emerald-600">Juist: <span id="session-correct">0</span></span>
+              <span class="text-rose-600">Fout: <span id="session-wrong">0</span></span>
+            </div>
+            <button onclick="stopSession()" class="text-slate-500 hover:text-slate-800 font-semibold">
+              Stoppen
+            </button>
+          </div>
+        </div>
+
+        <!-- VRAAGKAART (TYPEN & MEERKEUZE) -->
+        <div id="card-standard" class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span id="q-dir-label" class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">
+              Vertaal
+            </span>
+            <span id="q-status-pill" class="text-xs font-semibold px-2.5 py-1 rounded-lg"></span>
+          </div>
+
+          <div class="text-center py-2">
+            <div id="q-prompt" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug"></div>
+            <p id="q-subhint" class="text-xs text-slate-400 font-medium mt-2"></p>
+          </div>
+
+          <!-- TYPE MODUS -->
+          <div id="area-type" class="space-y-3">
+            <div class="relative">
+              <input id="type-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                placeholder="Typ hier je antwoord..."
+                class="w-full px-4 py-3.5 text-base sm:text-lg font-semibold border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:outline-none transition" />
+            </div>
+
+            <!-- Accent-knoppen -->
+            <div id="accent-bar" class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs text-slate-400 font-medium mr-1">Accenten:</span>
+              <button type="button" onclick="insertAccent('é')" class="accent-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-sm font-semibold text-slate-700 transition">é</button>
+              <button type="button" onclick="insertAccent('è')" class="accent-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-sm font-semibold text-slate-700 transition">è</button>
+              <button type="button" onclick="insertAccent('ê')" class="accent-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-sm font-semibold text-slate-700 transition">ê</button>
+              <button type="button" onclick="insertAccent('ë')" class="accent-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-sm font-semibold text-slate-700 transition">ë</button>
+              <button type="button" onclick="insertAccent('à')" class="accent-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-sm font-semibold text-slate-700 transition">à</button>
+              <button type="button" onclick="insertAccent('â')" class="accent-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-sm font-semibold text-slate-700 transition">â</button>
+              <button type="button" onclick="insertAccent('ç')" class="accent-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-sm font-semibold text-slate-700 transition">ç</button>
+              <button type="button" onclick="insertAccent('î')" class="accent-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-sm font-semibold text-slate-700 transition">î</button>
+              <button type="button" onclick="insertAccent('ï')" class="accent-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-sm font-semibold text-slate-700 transition">ï</button>
+              <button type="button" onclick="insertAccent('ô')" class="accent-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-sm font-semibold text-slate-700 transition">ô</button>
+              <button type="button" onclick="insertAccent('ù')" class="accent-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-sm font-semibold text-slate-700 transition">ù</button>
+              <button type="button" onclick="insertAccent('û')" class="accent-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-sm font-semibold text-slate-700 transition">û</button>
+            </div>
+
+            <div class="flex gap-2.5 pt-1">
+              <button id="btn-check" onclick="checkTypedAnswer()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-sm transition">
+                Controleren (Enter)
+              </button>
+              <button id="btn-dontknow" onclick="revealDontKnow()" class="px-4 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-sm transition">
+                Weet ik niet
+              </button>
+            </div>
+          </div>
+
+          <!-- MEERKEUZE MODUS -->
+          <div id="area-mc" class="hidden grid grid-cols-1 gap-2.5">
+            <!-- 4 opties via JS -->
+          </div>
+
+          <!-- FEEDBACK BLOK -->
+          <div id="feedback-box" class="hidden rounded-xl p-4 sm:p-5 border animate-pop space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div id="feedback-title" class="font-bold text-base"></div>
+                <div id="feedback-detail" class="text-sm mt-1"></div>
+                <div id="feedback-example" class="text-xs italic mt-2 opacity-85 bg-white/60 rounded-lg px-2.5 py-1.5"></div>
+              </div>
+              <button id="btn-override" onclick="overrideAsCorrect()" class="hidden shrink-0 text-xs font-semibold underline hover:opacity-80">
+                Toch juist rekenen
+              </button>
+            </div>
+            <div id="feedback-requeue-note" class="hidden text-xs font-semibold text-rose-700 bg-rose-100/70 px-3 py-1.5 rounded-lg inline-block">
+              Dit item komt over een paar vragen opnieuw terug om extra te oefenen.
+            </div>
+            <button id="btn-next" onclick="nextQuestion()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition">
+              Volgende (Enter)
+            </button>
+          </div>
+        </div>
+
+        <!-- FLASHCARD MODUS -->
+        <div id="card-flash" class="hidden space-y-4">
+          <div onclick="flipFlashcard()" class="perspective cursor-pointer select-none">
+            <div id="flash-inner" class="grid w-full min-h-[260px] transition-transform duration-500 preserve-3d">
+              <!-- Voorkant -->
+              <div class="col-start-1 row-start-1 backface-hidden bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col items-center justify-center text-center">
+                <span id="flash-front-label" class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg mb-4">Vraag</span>
+                <div id="flash-front-text" class="text-2xl sm:text-3xl font-extrabold text-slate-900 max-w-lg"></div>
+                <p class="text-xs text-slate-400 font-medium mt-6">Klik op de kaart of druk op Spatie om om te draaien</p>
+              </div>
+              <!-- Achterkant -->
+              <div class="col-start-1 row-start-1 backface-hidden rotate-y-180 bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col items-center justify-center text-center">
+                <span id="flash-back-label" class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-white px-2.5 py-1 rounded-lg mb-4">Antwoord</span>
+                <div id="flash-back-text" class="text-2xl sm:text-3xl font-extrabold text-indigo-950 max-w-lg"></div>
+                <div id="flash-back-ex" class="text-xs italic text-indigo-800 mt-3 max-w-md"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="flash-actions" class="hidden grid grid-cols-2 gap-3 animate-pop">
+            <button onclick="answerFlashcard(false)" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-3.5 rounded-xl shadow-sm transition">
+              Nog oefenen (Fout)
+            </button>
+            <button onclick="answerFlashcard(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-sm transition">
+              Wist ik (Juist)
+            </button>
+          </div>
+          <div id="flash-flip-hint" class="text-center">
+            <button onclick="flipFlashcard()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl transition">
+              Kaart omdraaien
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sessie voltooid scherm -->
+      <div id="practice-done" class="hidden bg-white border border-slate-200 rounded-2xl p-7 sm:p-9 text-center shadow-sm space-y-5 animate-pop">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl font-extrabold">
+          ✓
+        </div>
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Goed gewerkt, Lars!</h2>
+          <p class="text-slate-600 text-sm mt-1">Je hebt alle items in deze oefensessie afgewerkt.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div class="text-xs font-semibold text-emerald-700">Juist</div>
+            <div id="done-correct" class="text-2xl font-extrabold text-emerald-700">0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+            <div class="text-xs font-semibold text-rose-700">Fout</div>
+            <div id="done-wrong" class="text-2xl font-extrabold text-rose-700">0</div>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+          <button onclick="switchView('dashboard')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl transition">
+            Terug naar Dashboard
+          </button>
+          <button id="done-wrong-btn" onclick="startSession('wrong-only')" class="hidden bg-rose-600 hover:bg-rose-700 text-white font-bold px-6 py-3 rounded-xl transition">
+            Foute items opnieuw oefenen
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 3: WOORDENLIJST & GRAMMATICA ==================== -->
+    <section id="view-list" class="hidden space-y-5">
+
+      <!-- Printtitel (enkel zichtbaar op papier/PDF) -->
+      <div class="hidden print-header border-b-2 border-indigo-700 pb-3 mb-4">
+        <h1 class="text-2xl font-extrabold text-slate-900">Overzicht Examen Frans — Lars (3LAWE)</h1>
+        <p class="text-xs text-slate-600 mt-1">Défi 1 (Mission 1–3), Vocabulaire supplémentaire & Prépositions devant les noms de pays et des villes</p>
+      </div>
+
+      <!-- Korte grammaticasamenvatting: Prépositions -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold">Grammatica</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-1">La préposition devant les noms de pays et des villes</h2>
+          </div>
+          <button onclick="window.print()" class="no-print bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl shadow-sm transition text-xs sm:text-sm">
+            Overzicht afdrukken / PDF
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm border border-slate-200">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-600">
+              <tr>
+                <th class="p-2.5 border-b border-slate-200">Categorie</th>
+                <th class="p-2.5 border-b border-slate-200">Richting / Verblijf (aller, habiter, partir, travailler...)</th>
+                <th class="p-2.5 border-b border-slate-200">Herkomst (venir, revenir, rentrer)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr>
+                <td class="p-2.5 font-semibold">Stad (bv. Paris, Tokyo, Madrid)</td>
+                <td class="p-2.5"><strong class="text-indigo-700">à</strong> (<em>à Paris, à Tokyo</em>)</td>
+                <td class="p-2.5"><strong class="text-indigo-700">de / d'</strong> (<em>de Paris, d'Anvers</em>)</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Vrouwelijk land of klinker (bv. France, Italie)</td>
+                <td class="p-2.5"><strong class="text-indigo-700">en</strong> (<em>en France, en Italie, en Iran</em>)</td>
+                <td class="p-2.5"><strong class="text-indigo-700">de / d'</strong> (<em>de France, d'Italie</em>)</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Mannelijk land met medeklinker (bv. Canada, Maroc)</td>
+                <td class="p-2.5"><strong class="text-indigo-700">au</strong> (<em>au Canada, au Maroc, au Japon</em>)</td>
+                <td class="p-2.5"><strong class="text-indigo-700">du</strong> (<em>du Canada, du Maroc, du Portugal</em>)</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold">Land in meervoud (bv. États-Unis, Pays-Bas)</td>
+                <td class="p-2.5"><strong class="text-indigo-700">aux</strong> (<em>aux États-Unis, aux Pays-Bas</em>)</td>
+                <td class="p-2.5"><strong class="text-indigo-700">des</strong> (<em>des États-Unis, des Seychelles</em>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Zoek- en filterbalk woordenlijst -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Volledige woordenlijst & oefenitems</h2>
+            <p class="text-xs text-slate-500">Overzicht van alle woorden, uitdrukkingen en voorzetselzinnen met jouw voortgang.</p>
+          </div>
+          <div class="text-xs font-semibold text-slate-500">
+            Getoond: <span id="list-count" class="text-slate-900 font-bold">0</span> items
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
+          <input id="list-search" type="text" oninput="renderWordList()" placeholder="Zoek op Frans of Nederlands..."
+            class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:outline-none" />
+          <select id="list-cat-filter" onchange="renderWordList()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:border-indigo-500 focus:outline-none">
+            <option value="all">Alle onderdelen</option>
+          </select>
+          <select id="list-status-filter" onchange="renderWordList()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:border-indigo-500 focus:outline-none">
+            <option value="all">Alle statussen</option>
+            <option value="fout">Fout / Moeilijk</option>
+            <option value="gekend">Gekend</option>
+            <option value="nieuw">Nieuw</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4 font-bold">Frans / Zin</th>
+                <th class="py-3 px-4 font-bold">Nederlands / Antwoord</th>
+                <th class="py-3 px-4 font-bold hidden md:table-cell">Onderdeel</th>
+                <th class="py-3 px-4 font-bold text-center">J / F</th>
+                <th class="py-3 px-4 font-bold text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="word-table-body" class="divide-y divide-slate-100">
+              <!-- Dynamisch ingevuld door JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Eigen bevestigingsmodal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 animate-pop">
+      <h3 class="text-lg font-bold text-slate-900">Voortgang resetten?</h3>
+      <p id="reset-modal-text" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+          Annuleren
+        </button>
+        <button onclick="confirmReset()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition">
+          Ja, resetten
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal voor voortgang overzetten -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-5 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Voortgang overzetten</h3>
+        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">1. Kopieer code van dit toestel</label>
+        <div class="flex gap-2">
+          <input id="sync-export-input" type="text" readonly class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono text-slate-600 focus:outline-none" />
+          <button onclick="copySyncCode()" id="btn-copy-sync" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition shrink-0">
+            Kopiëren
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-3 border-t border-slate-100">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">2. Of plak code van een ander toestel</label>
+        <textarea id="sync-import-input" rows="3" placeholder="Plak hier de voortgangscode..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono focus:border-indigo-500 focus:outline-none"></textarea>
+        <p id="sync-feedback" class="hidden text-xs font-semibold"></p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button onclick="closeSyncModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+            Sluiten
+          </button>
+          <button onclick="importSyncCode()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition">
+            Voortgang inladen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CATEGORIEËN & VOLLEDIGE DATABANK (3LAWE — DÉFI 1)
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'mission1', title: 'Défi 1 — Mission 1: Ton logement idéal', subtitle: 'Wonen, omgeving, kamers, werkwoorden & adjectieven' },
+      { id: 'mission2', title: 'Défi 1 — Mission 2: Le nouvel appart', subtitle: 'Inrichting, meubels, werkwoorden & kleuren' },
+      { id: 'mission3', title: 'Défi 1 — Mission 3: Ma chambre à moi !', subtitle: 'Kamerinrichting, karakter & uitdrukkingen' },
+      { id: 'couleurs', title: 'Vocabulaire supplémentaire (p. 56)', subtitle: 'Karaktereigenschappen per kleur (Rouge t.e.m. Gris)' },
+      { id: 'prepositions', title: 'Prépositions: pays et villes (Invullen)', subtitle: 'à, en, au, aux, de, d\', du, des in 49 zinnen' },
+    ];
+
+    const RAW_VOCAB = [
+  {
+    "id": "m1_01",
+    "cat": "mission1",
+    "fr": "une annonce",
+    "nl": "een zoekertje",
+    "ex": "Voici une annonce intéressante sur ce site immobilier !"
+  },
+  {
+    "id": "m1_02",
+    "cat": "mission1",
+    "fr": "un appartement",
+    "nl": "een appartement",
+    "ex": "Quel logement préfères-tu : une maison ou un appartement ?"
+  },
+  {
+    "id": "m1_03",
+    "cat": "mission1",
+    "fr": "une baignoire",
+    "nl": "een bad",
+    "ex": "L'enfant joue dans la baignoire avec un petit bateau en plastique."
+  },
+  {
+    "id": "m1_04",
+    "cat": "mission1",
+    "fr": "la banlieue",
+    "nl": "de voorstad",
+    "ex": "Dans la banlieue parisienne, il y a beaucoup d'immeubles."
+  },
+  {
+    "id": "m1_05",
+    "cat": "mission1",
+    "fr": "la campagne",
+    "nl": "het platteland",
+    "ex": "Je n'aime pas habiter au centre-ville, je préfère la campagne."
+  },
+  {
+    "id": "m1_06",
+    "cat": "mission1",
+    "fr": "une cave",
+    "nl": "een kelder",
+    "ex": "Dans la cave, on peut stocker des vins et des choses à manger."
+  },
+  {
+    "id": "m1_07",
+    "cat": "mission1",
+    "fr": "le centre-ville",
+    "nl": "het stadscentrum",
+    "ex": "L'endroit où se trouvent les magasins, les monuments..., c'est le centre-ville."
+  },
+  {
+    "id": "m1_08",
+    "cat": "mission1",
+    "fr": "une chambre à coucher",
+    "nl": "een slaapkamer",
+    "ex": "On dort dans la chambre à coucher."
+  },
+  {
+    "id": "m1_09",
+    "cat": "mission1",
+    "fr": "un château",
+    "nl": "een kasteel",
+    "ex": "Le roi habite dans un château."
+  },
+  {
+    "id": "m1_10",
+    "cat": "mission1",
+    "fr": "une cheminée",
+    "nl": "een haard",
+    "ex": "On peut faire un feu dans la cheminée."
+  },
+  {
+    "id": "m1_11",
+    "cat": "mission1",
+    "fr": "une entrée",
+    "nl": "een ingang",
+    "ex": "La pièce de la maison par laquelle on entre, c'est l'entrée."
+  },
+  {
+    "id": "m1_12",
+    "cat": "mission1",
+    "fr": "l'extérieur (m.)",
+    "nl": "de buitenkant",
+    "ex": "L'extérieur de notre maison devrait être rénové."
+  },
+  {
+    "id": "m1_13",
+    "cat": "mission1",
+    "fr": "une ferme",
+    "nl": "een boerderij",
+    "ex": "Un fermier habite à une ferme."
+  },
+  {
+    "id": "m1_14",
+    "cat": "mission1",
+    "fr": "une habitation",
+    "nl": "een woning",
+    "ex": "Je rêve d'une habitation avec quatre chambres."
+  },
+  {
+    "id": "m1_15",
+    "cat": "mission1",
+    "fr": "un immeuble",
+    "nl": "een (appartements)gebouw",
+    "ex": "Le jeune couple loue un appartement dans un immeuble rénové."
+  },
+  {
+    "id": "m1_16",
+    "cat": "mission1",
+    "fr": "l'intérieur (m.)",
+    "nl": "het interieur, de binnenkant",
+    "ex": "Quel intérieur moderne !"
+  },
+  {
+    "id": "m1_17",
+    "cat": "mission1",
+    "fr": "un living",
+    "nl": "een living",
+    "ex": "La famille passe le plus de temps dans le living."
+  },
+  {
+    "id": "m1_18",
+    "cat": "mission1",
+    "fr": "un loft",
+    "nl": "een loft",
+    "ex": "Un appartement avec peu de murs intérieurs s'appelle un loft."
+  },
+  {
+    "id": "m1_19",
+    "cat": "mission1",
+    "fr": "un logement",
+    "nl": "een woning",
+    "ex": "Nous sommes à la recherche d'un nouveau logement."
+  },
+  {
+    "id": "m1_20",
+    "cat": "mission1",
+    "fr": "une maison dans une rangée",
+    "nl": "een rijhuis",
+    "ex": "J'habite dans une maison dans une rangée. J'ai donc deux voisins immédiats."
+  },
+  {
+    "id": "m1_21",
+    "cat": "mission1",
+    "fr": "une maison individuelle",
+    "nl": "een losstaand huis",
+    "ex": "Tu habites dans une maison individuelle ou dans une maison dans une rangée ?"
+  },
+  {
+    "id": "m1_22",
+    "cat": "mission1",
+    "fr": "une maison jumelée",
+    "nl": "een halfopen bebouwing",
+    "ex": "Ma famille vit dans une maison jumelée. Nous entendons parfois les enfants des voisins, mais ce n'est pas grave."
+  },
+  {
+    "id": "m1_23",
+    "cat": "mission1",
+    "fr": "le marché de l'immobilier",
+    "nl": "de immobiliënmarkt",
+    "ex": "Au marché de l'immobilier à Paris, il est difficile de trouver un logement."
+  },
+  {
+    "id": "m1_24",
+    "cat": "mission1",
+    "fr": "la périphérie",
+    "nl": "de stadsrand",
+    "ex": "Il y a beaucoup d'industrie en périphérie."
+  },
+  {
+    "id": "m1_25",
+    "cat": "mission1",
+    "fr": "une pièce",
+    "nl": "een ruimte, kamer",
+    "ex": "Notre appartement a cinq pièces : une entrée, une cuisine, un living, une salle de bains et une chambre à coucher."
+  },
+  {
+    "id": "m1_26",
+    "cat": "mission1",
+    "fr": "un placard",
+    "nl": "een wandkast, ingemaakte kast",
+    "ex": "Une armoire dans le mur, c'est un placard."
+  },
+  {
+    "id": "m1_27",
+    "cat": "mission1",
+    "fr": "un quartier résidentiel",
+    "nl": "een residentiële wijk",
+    "ex": "Notre maison se situe dans un quartier résidentiel, pas loin de l'école."
+  },
+  {
+    "id": "m1_28",
+    "cat": "mission1",
+    "fr": "le rez-de-chaussée",
+    "nl": "het gelijkvloers",
+    "ex": "Mes grands-parents habitent au rez-de-chaussée ; ils ne doivent pas monter l'escalier."
+  },
+  {
+    "id": "m1_29",
+    "cat": "mission1",
+    "fr": "une salle à manger",
+    "nl": "een eetkamer",
+    "ex": "Nous mangeons dans la salle à manger."
+  },
+  {
+    "id": "m1_30",
+    "cat": "mission1",
+    "fr": "une salle de bain(s)",
+    "nl": "een badkamer",
+    "ex": "La pièce où on se lave s'appelle la salle de bains."
+  },
+  {
+    "id": "m1_31",
+    "cat": "mission1",
+    "fr": "un salon",
+    "nl": "een salon",
+    "ex": "On boit quelque chose au salon ?"
+  },
+  {
+    "id": "m1_32",
+    "cat": "mission1",
+    "fr": "un séjour",
+    "nl": "een living",
+    "ex": "Nous regardons la télé dans notre séjour."
+  },
+  {
+    "id": "m1_33",
+    "cat": "mission1",
+    "fr": "une serrure",
+    "nl": "een slot",
+    "ex": "Les voleurs ont forcé la serrure."
+  },
+  {
+    "id": "m1_34",
+    "cat": "mission1",
+    "fr": "une surface",
+    "nl": "een oppervlakte",
+    "ex": "Le nombre de mètres carrés d'un logement, c'est la surface."
+  },
+  {
+    "id": "m1_35",
+    "cat": "mission1",
+    "fr": "des toilettes séparées (f.)",
+    "nl": "een apart toilet",
+    "ex": "Quand les toilettes ne sont pas dans la salle de bains, ce sont des toilettes séparées."
+  },
+  {
+    "id": "m1_36",
+    "cat": "mission1",
+    "fr": "une vue",
+    "nl": "een uitzicht",
+    "ex": "Nous louons un appartement avec vue sur la mer."
+  },
+  {
+    "id": "m1_37",
+    "cat": "mission1",
+    "fr": "déménager",
+    "nl": "verhuizen",
+    "ex": "Ma famille va déménager à Paris."
+  },
+  {
+    "id": "m1_38",
+    "cat": "mission1",
+    "fr": "introduire",
+    "nl": "invoeren",
+    "ex": "Sur ce site, on peut introduire des critères de recherche très spécifiques."
+  },
+  {
+    "id": "m1_39",
+    "cat": "mission1",
+    "fr": "louer",
+    "nl": "huren",
+    "ex": "Pendant les vacances, nous louons un appartement à la mer."
+  },
+  {
+    "id": "m1_40",
+    "cat": "mission1",
+    "fr": "rénover",
+    "nl": "renoveren",
+    "ex": "Nous avons rénové notre appartement il y a deux ans."
+  },
+  {
+    "id": "m1_41",
+    "cat": "mission1",
+    "fr": "se situer",
+    "nl": "zich bevinden, gesitueerd zijn",
+    "ex": "Le magasin se situe où ? Au centre-ville !"
+  },
+  {
+    "id": "m1_42",
+    "cat": "mission1",
+    "fr": "campagnard, campagnarde",
+    "nl": "landelijk",
+    "ex": "L'intérieur de la ferme est décoré en style campagnard."
+  },
+  {
+    "id": "m1_43",
+    "cat": "mission1",
+    "fr": "classique",
+    "nl": "klassiek",
+    "ex": "Tu aimes la musique classique de Mozart ?"
+  },
+  {
+    "id": "m1_44",
+    "cat": "mission1",
+    "fr": "confortable",
+    "nl": "comfortabel",
+    "ex": "Nous logeons dans une chambre luxueuse et confortable."
+  },
+  {
+    "id": "m1_45",
+    "cat": "mission1",
+    "fr": "contemporain, contemporaine",
+    "nl": "hedendaags",
+    "ex": "Les jeunes gens préfèrent le style contemporain et moderne."
+  },
+  {
+    "id": "m1_46",
+    "cat": "mission1",
+    "fr": "équipé, équipée (de)",
+    "nl": "uitgerust (met)",
+    "ex": "Notre cuisine est très bien équipée : tous les appareils nécessaires sont là."
+  },
+  {
+    "id": "m1_47",
+    "cat": "mission1",
+    "fr": "exotique",
+    "nl": "exotisch",
+    "ex": "Voici une villa exotique en Espagne."
+  },
+  {
+    "id": "m1_48",
+    "cat": "mission1",
+    "fr": "exposé, exposée (à)",
+    "nl": "gericht (op)",
+    "ex": "Quand tu veux beaucoup de soleil, tu dois opter pour un appartement exposé au sud."
+  },
+  {
+    "id": "m1_49",
+    "cat": "mission1",
+    "fr": "impeccable",
+    "nl": "onberispelijk, perfect",
+    "ex": "Cet appartement est parfait, vraiment impeccable !"
+  },
+  {
+    "id": "m1_50",
+    "cat": "mission1",
+    "fr": "industriel, industrielle",
+    "nl": "industrieel",
+    "ex": "Le loft est décoré en style industriel."
+  },
+  {
+    "id": "m1_51",
+    "cat": "mission1",
+    "fr": "lumineux, lumineuse",
+    "nl": "licht",
+    "ex": "L'espace est lumineux : il y a beaucoup de fenêtres."
+  },
+  {
+    "id": "m1_52",
+    "cat": "mission1",
+    "fr": "luxueux, luxueuse",
+    "nl": "luxueus",
+    "ex": "Un hôtel 5 étoiles est très luxueux."
+  },
+  {
+    "id": "m1_53",
+    "cat": "mission1",
+    "fr": "moderne",
+    "nl": "modern",
+    "ex": "Tu préfères un intérieur classique ou moderne ?"
+  },
+  {
+    "id": "m1_54",
+    "cat": "mission1",
+    "fr": "rustique",
+    "nl": "rustiek",
+    "ex": "Mes parents habitent dans une fermette rustique."
+  },
+  {
+    "id": "m1_55",
+    "cat": "mission1",
+    "fr": "spacieux, spacieuse",
+    "nl": "ruim",
+    "ex": "Cette chambre est très spacieuse."
+  },
+  {
+    "id": "m1_56",
+    "cat": "mission1",
+    "fr": "traditionnel, traditionnelle",
+    "nl": "traditioneel",
+    "ex": "Le style de cette maison est plutôt traditionnel."
+  },
+  {
+    "id": "m1_57",
+    "cat": "mission1",
+    "fr": "être entouré, entourée (de)",
+    "nl": "omringd (door)",
+    "ex": "Notre maison est entourée d'un jardin."
+  },
+  {
+    "id": "m1_58",
+    "cat": "mission1",
+    "fr": "habiter en périphérie",
+    "nl": "in de rand wonen",
+    "ex": "J'habite en périphérie de Bruxelles, où il y a beaucoup d'industrie."
+  },
+  {
+    "id": "m1_59",
+    "cat": "mission1",
+    "fr": "sans vis-à-vis",
+    "nl": "zonder inkijk",
+    "ex": "Nous habitons une maison sans vis-à-vis ; nous n'avons pas de voisins qui nous regardent."
+  },
+  {
+    "id": "m2_01",
+    "cat": "mission2",
+    "fr": "des affaires (f.)",
+    "nl": "spullen",
+    "ex": "Je vais ranger mes affaires."
+  },
+  {
+    "id": "m2_02",
+    "cat": "mission2",
+    "fr": "une affiche",
+    "nl": "een affiche",
+    "ex": "Nous avons fait une jolie affiche pour notre bal de Noël."
+  },
+  {
+    "id": "m2_03",
+    "cat": "mission2",
+    "fr": "un balcon",
+    "nl": "een balkon",
+    "ex": "Notre appartement a un petit balcon exposé au sud."
+  },
+  {
+    "id": "m2_04",
+    "cat": "mission2",
+    "fr": "une bibliothèque",
+    "nl": "een bibliotheek, een boekenkast",
+    "ex": "Nous rangeons nos livres dans une bibliothèque."
+  },
+  {
+    "id": "m2_05",
+    "cat": "mission2",
+    "fr": "un buffet",
+    "nl": "een dressoir",
+    "ex": "Notre service se trouve dans le buffet."
+  },
+  {
+    "id": "m2_06",
+    "cat": "mission2",
+    "fr": "un canapé",
+    "nl": "een zetel",
+    "ex": "Je me repose un peu sur le canapé."
+  },
+  {
+    "id": "m2_07",
+    "cat": "mission2",
+    "fr": "un coussin",
+    "nl": "een kussen",
+    "ex": "Quand je dors, ma tête repose sur un coussin."
+  },
+  {
+    "id": "m2_08",
+    "cat": "mission2",
+    "fr": "une couverture",
+    "nl": "een deken",
+    "ex": "J'ai froid. Je vais chercher ma couverture."
+  },
+  {
+    "id": "m2_09",
+    "cat": "mission2",
+    "fr": "la décoration",
+    "nl": "de decoratie",
+    "ex": "Nous achetons notre décoration de Pâques chez IKEA."
+  },
+  {
+    "id": "m2_10",
+    "cat": "mission2",
+    "fr": "un endroit",
+    "nl": "een plaats, ruimte",
+    "ex": "Ce petit parc est un endroit très romantique."
+  },
+  {
+    "id": "m2_11",
+    "cat": "mission2",
+    "fr": "un espace de détente",
+    "nl": "een ontspanningsruimte",
+    "ex": "Pendant la pause de midi, les élèves se reposent dans leur propre espace de détente."
+  },
+  {
+    "id": "m2_12",
+    "cat": "mission2",
+    "fr": "un fauteuil",
+    "nl": "een armstoel",
+    "ex": "Papa lit le journal dans son fauteuil favori."
+  },
+  {
+    "id": "m2_13",
+    "cat": "mission2",
+    "fr": "un instant",
+    "nl": "een ogenblik",
+    "ex": "Attends un instant ! Je viens !"
+  },
+  {
+    "id": "m2_14",
+    "cat": "mission2",
+    "fr": "un investissement",
+    "nl": "een investering",
+    "ex": "L'achat d'une maison est un investissement."
+  },
+  {
+    "id": "m2_15",
+    "cat": "mission2",
+    "fr": "un lampadaire",
+    "nl": "een schemerlamp",
+    "ex": "Ce lampadaire est très rustique."
+  },
+  {
+    "id": "m2_16",
+    "cat": "mission2",
+    "fr": "un, une locataire",
+    "nl": "een huurder, huurster",
+    "ex": "Un locataire ne peut pas faire ce qu'il veut dans un appartement loué."
+  },
+  {
+    "id": "m2_17",
+    "cat": "mission2",
+    "fr": "la location",
+    "nl": "de verhuur",
+    "ex": "Le prix de location de cet appartement est de 600 euros."
+  },
+  {
+    "id": "m2_18",
+    "cat": "mission2",
+    "fr": "un matelas",
+    "nl": "een matras",
+    "ex": "Pour bien dormir, il faut avoir un bon matelas."
+  },
+  {
+    "id": "m2_19",
+    "cat": "mission2",
+    "fr": "un meuble",
+    "nl": "een meubel",
+    "ex": "J'ai acheté beaucoup de nouveaux meubles."
+  },
+  {
+    "id": "m2_20",
+    "cat": "mission2",
+    "fr": "un miroir",
+    "nl": "een spiegel",
+    "ex": "Pour me maquiller, je regarde dans le miroir."
+  },
+  {
+    "id": "m2_21",
+    "cat": "mission2",
+    "fr": "le mobilier",
+    "nl": "het meubilair",
+    "ex": "Chez IKEA, on peut acheter du mobilier bon marché."
+  },
+  {
+    "id": "m2_22",
+    "cat": "mission2",
+    "fr": "une peinture",
+    "nl": "een schilderij",
+    "ex": "Nous accrochons une peinture au mur du living."
+  },
+  {
+    "id": "m2_23",
+    "cat": "mission2",
+    "fr": "un rideau",
+    "nl": "een gordijn",
+    "ex": "Je ne peux pas voir le tableau à cause du soleil. Je peux fermer les rideaux, s'il vous plaît ?"
+  },
+  {
+    "id": "m2_24",
+    "cat": "mission2",
+    "fr": "le sol",
+    "nl": "de vloer",
+    "ex": "Maman est en train de nettoyer le sol de la cuisine, parce qu'elle a laissé tomber un verre."
+  },
+  {
+    "id": "m2_25",
+    "cat": "mission2",
+    "fr": "une table à manger",
+    "nl": "een eettafel",
+    "ex": "Le soir, on mange à la table à manger."
+  },
+  {
+    "id": "m2_26",
+    "cat": "mission2",
+    "fr": "une table basse",
+    "nl": "een salontafel",
+    "ex": "Dans notre salon, il y a une table basse sur laquelle on met nos boissons et nos chips."
+  },
+  {
+    "id": "m2_27",
+    "cat": "mission2",
+    "fr": "un tableau",
+    "nl": "een schilderij",
+    "ex": "Picasso a peint des tableaux connus."
+  },
+  {
+    "id": "m2_28",
+    "cat": "mission2",
+    "fr": "un tapis",
+    "nl": "een tapijt",
+    "ex": "Grâce à ce tapis, j'ai toujours chaud aux pieds."
+  },
+  {
+    "id": "m2_29",
+    "cat": "mission2",
+    "fr": "une toile",
+    "nl": "een doek, schilderij",
+    "ex": "La Joconde est une toile de Léonard da Vinci."
+  },
+  {
+    "id": "m2_30",
+    "cat": "mission2",
+    "fr": "un vase",
+    "nl": "een vaas",
+    "ex": "Je mets les fleurs dans le vase."
+  },
+  {
+    "id": "m2_31",
+    "cat": "mission2",
+    "fr": "afficher",
+    "nl": "tonen, afficheren",
+    "ex": "Le directeur a affiché le règlement à la porte."
+  },
+  {
+    "id": "m2_32",
+    "cat": "mission2",
+    "fr": "agir",
+    "nl": "handelen",
+    "ex": "Il ne faut pas trop réfléchir, il faut agir !"
+  },
+  {
+    "id": "m2_33",
+    "cat": "mission2",
+    "fr": "décorer",
+    "nl": "decoreren",
+    "ex": "Pour décorer notre chambre à coucher, nous avons demandé l'aide d'un décorateur professionnel."
+  },
+  {
+    "id": "m2_34",
+    "cat": "mission2",
+    "fr": "déplacer",
+    "nl": "verplaatsen",
+    "ex": "Nous avons déplacé la table pour avoir plus de place."
+  },
+  {
+    "id": "m2_35",
+    "cat": "mission2",
+    "fr": "(s')empiler",
+    "nl": "(zich) (op)stapelen",
+    "ex": "Demain, nous déménageons. Les cartons commencent à s'empiler !"
+  },
+  {
+    "id": "m2_36",
+    "cat": "mission2",
+    "fr": "habiller",
+    "nl": "aankleden",
+    "ex": "Nous habillons la chambre avec des éléments décoratifs."
+  },
+  {
+    "id": "m2_37",
+    "cat": "mission2",
+    "fr": "investir",
+    "nl": "investeren",
+    "ex": "Mon père investit de l'argent dans un nouveau projet de recherche."
+  },
+  {
+    "id": "m2_38",
+    "cat": "mission2",
+    "fr": "peindre",
+    "nl": "schilderen",
+    "ex": "Maman peint la cuisine en jaune."
+  },
+  {
+    "id": "m2_39",
+    "cat": "mission2",
+    "fr": "se ressembler",
+    "nl": "lijken op elkaar",
+    "ex": "Ce sont des frères jumeaux. Ils se ressemblent beaucoup."
+  },
+  {
+    "id": "m2_40",
+    "cat": "mission2",
+    "fr": "clair, claire",
+    "nl": "licht, helder",
+    "ex": "J'aime les couleurs claires, comme le jaune et le bleu ciel."
+  },
+  {
+    "id": "m2_41",
+    "cat": "mission2",
+    "fr": "décoratif, décorative",
+    "nl": "decoratief",
+    "ex": "Les nouveaux coussins sont très décoratifs."
+  },
+  {
+    "id": "m2_42",
+    "cat": "mission2",
+    "fr": "épais, épaisse",
+    "nl": "dik",
+    "ex": "Elle a les lèvres minces ou les lèvres épaisses ?"
+  },
+  {
+    "id": "m2_43",
+    "cat": "mission2",
+    "fr": "foncé, foncée",
+    "nl": "donker",
+    "ex": "Nous préférons les couleurs foncées, comme le noir et le bleu marine."
+  },
+  {
+    "id": "m2_44",
+    "cat": "mission2",
+    "fr": "vif, vive",
+    "nl": "levendig",
+    "ex": "Pour les murs, je préfère les couleurs vives."
+  },
+  {
+    "id": "m2_45",
+    "cat": "mission2",
+    "fr": "à l'aise",
+    "nl": "op zijn gemak",
+    "ex": "Sur ma terrasse, au soleil, je me sens à l'aise."
+  },
+  {
+    "id": "m2_46",
+    "cat": "mission2",
+    "fr": "se sentir chez soi",
+    "nl": "zich thuis voelen",
+    "ex": "J'adore ma maison, je m'y sens vraiment chez moi."
+  },
+  {
+    "id": "m3_01",
+    "cat": "mission3",
+    "fr": "un appareil électroménager",
+    "nl": "een huishoudtoestel",
+    "ex": "Ce magasin vend des appareils électroménagers."
+  },
+  {
+    "id": "m3_02",
+    "cat": "mission3",
+    "fr": "une coiffeuse",
+    "nl": "een kaptafel",
+    "ex": "Ma sœur veut une coiffeuse dans sa chambre."
+  },
+  {
+    "id": "m3_03",
+    "cat": "mission3",
+    "fr": "un décorateur d'intérieur",
+    "nl": "een interieurdecorator",
+    "ex": "Ce décorateur d'intérieur a vraiment bien décoré la maison."
+  },
+  {
+    "id": "m3_04",
+    "cat": "mission3",
+    "fr": "une décoratrice d'intérieur",
+    "nl": "een interieurdecoratrice",
+    "ex": "Pour décorer ta maison, tu peux demander l'aide d'une décoratrice d'intérieur."
+  },
+  {
+    "id": "m3_05",
+    "cat": "mission3",
+    "fr": "l'éclairage (m.)",
+    "nl": "de verlichting",
+    "ex": "L'éclairage de cette pièce est très original."
+  },
+  {
+    "id": "m3_06",
+    "cat": "mission3",
+    "fr": "une lampe (de table)",
+    "nl": "een (tafel)lamp",
+    "ex": "Cette lampe de table est très belle !"
+  },
+  {
+    "id": "m3_07",
+    "cat": "mission3",
+    "fr": "un lave-vaisselle",
+    "nl": "een vaatwasmachine",
+    "ex": "Tu veux vider le lave-vaisselle, s'il te plaît ?"
+  },
+  {
+    "id": "m3_08",
+    "cat": "mission3",
+    "fr": "un lit",
+    "nl": "een bed",
+    "ex": "Je suis fatigué, je vais au lit !"
+  },
+  {
+    "id": "m3_09",
+    "cat": "mission3",
+    "fr": "un loyer",
+    "nl": "een huur",
+    "ex": "Quand tu loues un appartement, tu dois payer le loyer."
+  },
+  {
+    "id": "m3_10",
+    "cat": "mission3",
+    "fr": "une personnalité",
+    "nl": "een persoonlijkheid",
+    "ex": "Votre chambre à coucher, c'est le miroir de votre personnalité."
+  },
+  {
+    "id": "m3_11",
+    "cat": "mission3",
+    "fr": "une piscine extérieure",
+    "nl": "een buitenzwembad",
+    "ex": "Une piscine extérieure ? Quel rêve !"
+  },
+  {
+    "id": "m3_12",
+    "cat": "mission3",
+    "fr": "un porte-manteau",
+    "nl": "een kapstok",
+    "ex": "Je mets ma veste au porte-manteau."
+  },
+  {
+    "id": "m3_13",
+    "cat": "mission3",
+    "fr": "un pouf",
+    "nl": "een poef",
+    "ex": "Je vais acheter un pouf pour dans ma chambre."
+  },
+  {
+    "id": "m3_14",
+    "cat": "mission3",
+    "fr": "un style",
+    "nl": "een stijl",
+    "ex": "Quel style préfères-tu : un style moderne ou plutôt classique ?"
+  },
+  {
+    "id": "m3_15",
+    "cat": "mission3",
+    "fr": "ambitieux, ambitieuse",
+    "nl": "ambitieus",
+    "ex": "Ma sœur veut faire carrière. Elle est très ambitieuse."
+  },
+  {
+    "id": "m3_16",
+    "cat": "mission3",
+    "fr": "citron",
+    "nl": "citroen(kleurig)",
+    "ex": "Mon bikini est citron : le jaune est ma couleur préférée."
+  },
+  {
+    "id": "m3_17",
+    "cat": "mission3",
+    "fr": "discret, discrète",
+    "nl": "discreet, onopvallend",
+    "ex": "Vous pouvez tout me raconter ; je serai discret."
+  },
+  {
+    "id": "m3_18",
+    "cat": "mission3",
+    "fr": "impulsif, impulsive",
+    "nl": "impulsief",
+    "ex": "Aline est trop impulsive : elle fait des choses sans réfléchir."
+  },
+  {
+    "id": "m3_19",
+    "cat": "mission3",
+    "fr": "marron",
+    "nl": "kastanjebruin",
+    "ex": "Elle a les cheveux marron."
+  },
+  {
+    "id": "m3_20",
+    "cat": "mission3",
+    "fr": "perfectionniste",
+    "nl": "perfectionistisch",
+    "ex": "Les élèves perfectionnistes veulent remettre un devoir parfait !"
+  },
+  {
+    "id": "m3_21",
+    "cat": "mission3",
+    "fr": "ponctuel, ponctuelle",
+    "nl": "stipt",
+    "ex": "Mon prof est très ponctuel ; il est toujours à temps !"
+  },
+  {
+    "id": "m3_22",
+    "cat": "mission3",
+    "fr": "prudent, prudente",
+    "nl": "voorzichtig",
+    "ex": "Quand il a neigé, il faut être prudent quand on roule en voiture."
+  },
+  {
+    "id": "m3_23",
+    "cat": "mission3",
+    "fr": "réfléchi, réfléchie",
+    "nl": "bedachtzaam",
+    "ex": "Gustave est quelqu'un de réfléchi. Il n'est pas du tout impulsif."
+  },
+  {
+    "id": "m3_24",
+    "cat": "mission3",
+    "fr": "romantique",
+    "nl": "romantisch",
+    "ex": "Mon garçon idéal est romantique : il aime les balades à la plage !"
+  },
+  {
+    "id": "m3_25",
+    "cat": "mission3",
+    "fr": "superficiel, superficielle",
+    "nl": "oppervlakkig",
+    "ex": "Ne sois pas si superficiel ! C'est la personnalité qui est importante !"
+  },
+  {
+    "id": "m3_26",
+    "cat": "mission3",
+    "fr": "à l'extérieur",
+    "nl": "buiten, aan de buitenkant",
+    "ex": "Il fait beau. Je vais passer ma journée à l'extérieur."
+  },
+  {
+    "id": "m3_27",
+    "cat": "mission3",
+    "fr": "à l'intérieur",
+    "nl": "binnen, aan de binnenkant",
+    "ex": "Quand il fait très froid, nous restons à l'intérieur."
+  },
+  {
+    "id": "m3_28",
+    "cat": "mission3",
+    "fr": "avoir les pieds sur terre",
+    "nl": "met beide voeten op de grond staan",
+    "ex": "Cette fille est très réaliste. Elle a les pieds sur terre."
+  },
+  {
+    "id": "m3_29",
+    "cat": "mission3",
+    "fr": "être de bonne humeur",
+    "nl": "goedgehumeurd zijn",
+    "ex": "Cette fille est toujours heureuse ; elle est toujours de bonne humeur."
+  },
+  {
+    "id": "m3_30",
+    "cat": "mission3",
+    "fr": "être de mauvaise humeur",
+    "nl": "slechtgehumeurd zijn",
+    "ex": "Il a mal dormi et maintenant, il est de mauvaise humeur."
+  },
+  {
+    "id": "vs_01",
+    "cat": "couleurs",
+    "fr": "au caractère fort / dominant",
+    "nl": "heeft een sterk karakter / dominant",
+    "ex": "Rouge : au caractère fort / dominant"
+  },
+  {
+    "id": "vs_02",
+    "cat": "couleurs",
+    "fr": "passionné",
+    "nl": "gepassioneerd",
+    "ex": "Rouge : passionné"
+  },
+  {
+    "id": "vs_03",
+    "cat": "couleurs",
+    "fr": "impulsif / agit immédiatement",
+    "nl": "impulsief / handelt onmiddellijk",
+    "ex": "Rouge : impulsif / agit immédiatement"
+  },
+  {
+    "id": "vs_04",
+    "cat": "couleurs",
+    "fr": "extraverti",
+    "nl": "extravert",
+    "ex": "Rouge : extraverti"
+  },
+  {
+    "id": "vs_05",
+    "cat": "couleurs",
+    "fr": "distrait",
+    "nl": "verstrooid / afwezig",
+    "ex": "Violet : distrait"
+  },
+  {
+    "id": "vs_06",
+    "cat": "couleurs",
+    "fr": "rêveur",
+    "nl": "dromer",
+    "ex": "Violet : rêveur"
+  },
+  {
+    "id": "vs_07",
+    "cat": "couleurs",
+    "fr": "un peu naïf",
+    "nl": "een beetje naïef",
+    "ex": "Violet : un peu naïf"
+  },
+  {
+    "id": "vs_08",
+    "cat": "couleurs",
+    "fr": "généreux",
+    "nl": "vrijgevig",
+    "ex": "Violet : généreux"
+  },
+  {
+    "id": "vs_09",
+    "cat": "couleurs",
+    "fr": "drôle",
+    "nl": "grappig",
+    "ex": "Orange : drôle"
+  },
+  {
+    "id": "vs_10",
+    "cat": "couleurs",
+    "fr": "énergique",
+    "nl": "energiek",
+    "ex": "Orange : énergique"
+  },
+  {
+    "id": "vs_11",
+    "cat": "couleurs",
+    "fr": "dynamique",
+    "nl": "dynamisch",
+    "ex": "Orange : dynamique"
+  },
+  {
+    "id": "vs_12",
+    "cat": "couleurs",
+    "fr": "parfois un peu superficiel",
+    "nl": "soms een beetje oppervlakkig",
+    "ex": "Orange : parfois un peu superficiel"
+  },
+  {
+    "id": "vs_13",
+    "cat": "couleurs",
+    "fr": "doute beaucoup",
+    "nl": "twijfelt veel",
+    "ex": "Orange : doute beaucoup"
+  },
+  {
+    "id": "vs_14",
+    "cat": "couleurs",
+    "fr": "sincère",
+    "nl": "oprecht / eerlijk",
+    "ex": "Vert : sincère"
+  },
+  {
+    "id": "vs_15",
+    "cat": "couleurs",
+    "fr": "ne raconte pas de mensonges",
+    "nl": "vertelt geen leugens",
+    "ex": "Vert : ne raconte pas de mensonges"
+  },
+  {
+    "id": "vs_16",
+    "cat": "couleurs",
+    "fr": "sait bien écouter",
+    "nl": "kan goed luisteren",
+    "ex": "Vert : sait bien écouter"
+  },
+  {
+    "id": "vs_17",
+    "cat": "couleurs",
+    "fr": "aime la nature",
+    "nl": "houdt van de natuur",
+    "ex": "Vert : aime la nature"
+  },
+  {
+    "id": "vs_18",
+    "cat": "couleurs",
+    "fr": "calme",
+    "nl": "kalm / rustig",
+    "ex": "Vert : calme"
+  },
+  {
+    "id": "vs_19",
+    "cat": "couleurs",
+    "fr": "patient",
+    "nl": "geduldig",
+    "ex": "Vert : patient"
+  },
+  {
+    "id": "vs_20",
+    "cat": "couleurs",
+    "fr": "modeste",
+    "nl": "bescheiden",
+    "ex": "Vert : modeste"
+  },
+  {
+    "id": "vs_21",
+    "cat": "couleurs",
+    "fr": "doux",
+    "nl": "zacht",
+    "ex": "Rose : doux"
+  },
+  {
+    "id": "vs_22",
+    "cat": "couleurs",
+    "fr": "empathique, comprend les autres",
+    "nl": "medelevend / begrijpt de anderen",
+    "ex": "Rose : empathique, comprend les autres"
+  },
+  {
+    "id": "vs_23",
+    "cat": "couleurs",
+    "fr": "optimiste",
+    "nl": "optimistisch",
+    "ex": "Rose : optimiste"
+  },
+  {
+    "id": "vs_24",
+    "cat": "couleurs",
+    "fr": "sociable",
+    "nl": "sociaal",
+    "ex": "Jaune : sociable"
+  },
+  {
+    "id": "vs_25",
+    "cat": "couleurs",
+    "fr": "heureux",
+    "nl": "gelukkig",
+    "ex": "Jaune : heureux"
+  },
+  {
+    "id": "vs_26",
+    "cat": "couleurs",
+    "fr": "toujours de bonne humeur",
+    "nl": "altijd een goed humeur",
+    "ex": "Jaune : toujours de bonne humeur"
+  },
+  {
+    "id": "vs_27",
+    "cat": "couleurs",
+    "fr": "sait bien motiver les autres",
+    "nl": "weet de anderen goed te motiveren",
+    "ex": "Jaune : sait bien motiver les autres"
+  },
+  {
+    "id": "vs_28",
+    "cat": "couleurs",
+    "fr": "élégant / raffiné",
+    "nl": "elegant / stijlvol / verfijnd",
+    "ex": "Noir : élégant / raffiné"
+  },
+  {
+    "id": "vs_29",
+    "cat": "couleurs",
+    "fr": "créatif",
+    "nl": "creatief",
+    "ex": "Noir : créatif"
+  },
+  {
+    "id": "vs_30",
+    "cat": "couleurs",
+    "fr": "artistique",
+    "nl": "artistiek",
+    "ex": "Noir : artistique"
+  },
+  {
+    "id": "vs_31",
+    "cat": "couleurs",
+    "fr": "discipliné",
+    "nl": "gedisciplineerd",
+    "ex": "Noir : discipliné"
+  },
+  {
+    "id": "vs_32",
+    "cat": "couleurs",
+    "fr": "précis / ponctuel",
+    "nl": "precies / punctueel / stipt",
+    "ex": "Bleu : précis / ponctuel"
+  },
+  {
+    "id": "vs_33",
+    "cat": "couleurs",
+    "fr": "sait bien se concentrer",
+    "nl": "kan zich goed concentreren",
+    "ex": "Bleu : sait bien se concentrer"
+  },
+  {
+    "id": "vs_34",
+    "cat": "couleurs",
+    "fr": "réfléchi / analyse les choses",
+    "nl": "bedachtzaam / analyseert de dingen",
+    "ex": "Bleu : réfléchi / analyse les choses"
+  },
+  {
+    "id": "vs_35",
+    "cat": "couleurs",
+    "fr": "sait bien communiquer",
+    "nl": "kan goed communiceren",
+    "ex": "Bleu : sait bien communiquer"
+  },
+  {
+    "id": "vs_36",
+    "cat": "couleurs",
+    "fr": "solide / fort",
+    "nl": "krachtig / sterk",
+    "ex": "Marron : solide / fort"
+  },
+  {
+    "id": "vs_37",
+    "cat": "couleurs",
+    "fr": "confiant / sûr de soi",
+    "nl": "zelfverzekerd / zeker van zichzelf",
+    "ex": "Marron : confiant / sûr de soi"
+  },
+  {
+    "id": "vs_38",
+    "cat": "couleurs",
+    "fr": "sur qui on peut compter / fiable",
+    "nl": "op wie men kan rekenen / betrouwbaar",
+    "ex": "Marron : sur qui on peut compter / fiable"
+  },
+  {
+    "id": "vs_39",
+    "cat": "couleurs",
+    "fr": "réaliste",
+    "nl": "realistisch",
+    "ex": "Marron : réaliste"
+  },
+  {
+    "id": "vs_40",
+    "cat": "couleurs",
+    "fr": "aime les choses simples",
+    "nl": "houdt van de eenvoudige dingen",
+    "ex": "Blanc : aime les choses simples"
+  },
+  {
+    "id": "vs_41",
+    "cat": "couleurs",
+    "fr": "pur",
+    "nl": "puur / zuiver",
+    "ex": "Blanc : pur"
+  },
+  {
+    "id": "vs_42",
+    "cat": "couleurs",
+    "fr": "ne cherche pas l'attention",
+    "nl": "zoekt de aandacht niet op",
+    "ex": "Gris : ne cherche pas l'attention"
+  },
+  {
+    "id": "vs_43",
+    "cat": "couleurs",
+    "fr": "introverti / timide",
+    "nl": "introvert / verlegen",
+    "ex": "Gris : introverti / timide"
+  },
+  {
+    "id": "vs_44",
+    "cat": "couleurs",
+    "fr": "logique",
+    "nl": "verstandig / rationeel",
+    "ex": "Gris : logique"
+  }
+];
+
+    const RAW_PREPS = [
+  {
+    "id": "pr_01",
+    "before": "Nous allons",
+    "after": "Italie cet été.",
+    "ans": "en",
+    "hint": "vrouwelijk land met klinker (Italie)"
+  },
+  {
+    "id": "pr_02",
+    "before": "Elle habite",
+    "after": "Tokyo depuis deux ans.",
+    "ans": "à",
+    "hint": "stad (Tokyo)"
+  },
+  {
+    "id": "pr_03",
+    "before": "Mes parents reviennent",
+    "after": "Canada.",
+    "ans": "du",
+    "hint": "herkomst + mannelijk land (le Canada)"
+  },
+  {
+    "id": "pr_04",
+    "before": "Ils partent",
+    "after": "États-Unis pour leurs vacances.",
+    "ans": "aux",
+    "hint": "meervoudig land (les États-Unis)"
+  },
+  {
+    "id": "pr_05",
+    "before": "Je suis né",
+    "after": "Belgique.",
+    "ans": "en",
+    "hint": "vrouwelijk land (la Belgique)"
+  },
+  {
+    "id": "pr_06",
+    "before": "Paul vient",
+    "after": "Maroc.",
+    "ans": "du",
+    "hint": "herkomst + mannelijk land (le Maroc)"
+  },
+  {
+    "id": "pr_07",
+    "before": "On va",
+    "after": "Lisbonne ce week-end.",
+    "ans": "à",
+    "hint": "stad (Lisbonne)"
+  },
+  {
+    "id": "pr_08",
+    "cat": "prepositions",
+    "before": "Mon frère travaille",
+    "after": "Allemagne.",
+    "ans": "en",
+    "hint": "vrouwelijk land met klinker (Allemagne)"
+  },
+  {
+    "id": "pr_09",
+    "before": "Marie revient",
+    "after": "Seychelles.",
+    "ans": "des",
+    "hint": "herkomst + meervoudig land (les Seychelles)"
+  },
+  {
+    "id": "pr_10a",
+    "before": "Vous allez",
+    "after": "Japon ou en Chine ?",
+    "ans": "au",
+    "hint": "mannelijk land (le Japon)"
+  },
+  {
+    "id": "pr_10b",
+    "before": "Vous allez au Japon ou",
+    "after": "Chine ?",
+    "ans": "en",
+    "hint": "vrouwelijk land (la Chine)"
+  },
+  {
+    "id": "pr_11",
+    "before": "Tu vas souvent",
+    "after": "Espagne pendant les vacances ?",
+    "ans": "en",
+    "hint": "vrouwelijk land met klinker (Espagne)"
+  },
+  {
+    "id": "pr_12",
+    "before": "Nous rentrons",
+    "after": "Pays-Bas dimanche soir.",
+    "ans": "des",
+    "hint": "herkomst + meervoudig land (les Pays-Bas)"
+  },
+  {
+    "id": "pr_13",
+    "before": "Mes amis habitent",
+    "after": "Genève depuis cinq ans.",
+    "ans": "à",
+    "hint": "stad (Genève)"
+  },
+  {
+    "id": "pr_14",
+    "before": "Elle part demain",
+    "after": "Maroc pour son travail.",
+    "ans": "au",
+    "hint": "mannelijk land (le Maroc)"
+  },
+  {
+    "id": "pr_15a",
+    "before": "Je viens",
+    "after": "Italie, mais j'habite maintenant en Belgique.",
+    "ans": "d'",
+    "hint": "herkomst + vrouwelijk land met klinker (Italie)"
+  },
+  {
+    "id": "pr_15b",
+    "before": "Je viens d'Italie, mais j'habite maintenant",
+    "after": "Belgique.",
+    "ans": "en",
+    "hint": "vrouwelijk land (la Belgique)"
+  },
+  {
+    "id": "pr_16",
+    "before": "Ils vont",
+    "after": "Canada pour faire du ski.",
+    "ans": "au",
+    "hint": "mannelijk land (le Canada)"
+  },
+  {
+    "id": "pr_17",
+    "before": "Mon oncle revient",
+    "after": "États-Unis.",
+    "ans": "des",
+    "hint": "herkomst + meervoudig land (les États-Unis)"
+  },
+  {
+    "id": "pr_18",
+    "before": "On passe nos vacances",
+    "after": "Grèce cette année.",
+    "ans": "en",
+    "hint": "vrouwelijk land (la Grèce)"
+  },
+  {
+    "id": "pr_19",
+    "before": "Vous allez à Lisbonne ou",
+    "after": "Porto ?",
+    "ans": "à",
+    "hint": "stad (Porto)"
+  },
+  {
+    "id": "pr_20",
+    "before": "Ma sœur habite",
+    "after": "Japon depuis six mois.",
+    "ans": "au",
+    "hint": "mannelijk land (le Japon)"
+  },
+  {
+    "id": "pr_21",
+    "before": "Il travaille",
+    "after": "Allemagne dans une grande entreprise.",
+    "ans": "en",
+    "hint": "vrouwelijk land met klinker (Allemagne)"
+  },
+  {
+    "id": "pr_22",
+    "before": "Nous revenons",
+    "after": "Suisse après le week-end.",
+    "ans": "de",
+    "hint": "herkomst + vrouwelijk land (la Suisse)"
+  },
+  {
+    "id": "pr_23",
+    "before": "Je vais",
+    "after": "Paris demain matin.",
+    "ans": "à",
+    "hint": "stad (Paris)"
+  },
+  {
+    "id": "pr_24",
+    "before": "Mon cousin vient",
+    "after": "Brésil.",
+    "ans": "du",
+    "hint": "herkomst + mannelijk land (le Brésil)"
+  },
+  {
+    "id": "pr_25",
+    "before": "On habite",
+    "after": "Luxembourg, c'est tout petit !",
+    "ans": "au",
+    "hint": "mannelijk land (le Luxembourg)"
+  },
+  {
+    "id": "pr_26",
+    "before": "Elle part",
+    "after": "Turquie pour deux semaines.",
+    "ans": "en",
+    "hint": "vrouwelijk land (la Turquie)"
+  },
+  {
+    "id": "pr_27",
+    "before": "Ils vont souvent",
+    "after": "Égypte pour voir les pyramides.",
+    "ans": "en",
+    "hint": "vrouwelijk land met klinker (Égypte)"
+  },
+  {
+    "id": "pr_28",
+    "before": "Tu rentres",
+    "after": "France ce soir ?",
+    "ans": "de",
+    "hint": "herkomst + vrouwelijk land (la France)"
+  },
+  {
+    "id": "pr_29",
+    "before": "Mon frère revient",
+    "after": "Philippines.",
+    "ans": "des",
+    "hint": "herkomst + meervoudig land (les Philippines)"
+  },
+  {
+    "id": "pr_30",
+    "before": "Nous partons",
+    "after": "Portugal à Pâques.",
+    "ans": "au",
+    "hint": "mannelijk land (le Portugal)"
+  },
+  {
+    "id": "pr_31",
+    "before": "Nous allons",
+    "after": "Canada pour faire du camping.",
+    "ans": "au",
+    "hint": "mannelijk land (le Canada)"
+  },
+  {
+    "id": "pr_32",
+    "before": "Il habite",
+    "after": "Madrid depuis deux ans.",
+    "ans": "à",
+    "hint": "stad (Madrid)"
+  },
+  {
+    "id": "pr_33",
+    "before": "Mes cousins reviennent",
+    "after": "Italie.",
+    "ans": "d'",
+    "hint": "herkomst + vrouwelijk land met klinker (Italie)"
+  },
+  {
+    "id": "pr_34",
+    "before": "On va",
+    "after": "Pays-Bas au mois de mai.",
+    "ans": "aux",
+    "hint": "meervoudig land (les Pays-Bas)"
+  },
+  {
+    "id": "pr_35a",
+    "before": "Tu viens",
+    "after": "Suisse ou d'Allemagne ?",
+    "ans": "de",
+    "hint": "herkomst + vrouwelijk land (la Suisse)"
+  },
+  {
+    "id": "pr_35b",
+    "before": "Tu viens de Suisse ou",
+    "after": "Allemagne ?",
+    "ans": "d'",
+    "hint": "herkomst + vrouwelijk land met klinker (Allemagne)"
+  },
+  {
+    "id": "pr_36",
+    "before": "Elle travaille",
+    "after": "Japon depuis longtemps.",
+    "ans": "au",
+    "hint": "mannelijk land (le Japon)"
+  },
+  {
+    "id": "pr_37",
+    "before": "Je vais",
+    "after": "Lisbonne pour un week-end.",
+    "ans": "à",
+    "hint": "stad (Lisbonne)"
+  },
+  {
+    "id": "pr_38",
+    "before": "Ils rentrent",
+    "after": "Belgique demain.",
+    "ans": "de",
+    "hint": "herkomst + vrouwelijk land (la Belgique)"
+  },
+  {
+    "id": "pr_39a",
+    "before": "Vous partez",
+    "after": "Maroc ou en Tunisie cet été ?",
+    "ans": "au",
+    "hint": "mannelijk land (le Maroc)"
+  },
+  {
+    "id": "pr_39b",
+    "before": "Vous partez au Maroc ou",
+    "after": "Tunisie cet été ?",
+    "ans": "en",
+    "hint": "vrouwelijk land (la Tunisie)"
+  },
+  {
+    "id": "pr_40",
+    "before": "Mon frère vient",
+    "after": "États-Unis.",
+    "ans": "des",
+    "hint": "herkomst + meervoudig land (les États-Unis)"
+  },
+  {
+    "id": "pr_41",
+    "before": "On habite",
+    "after": "Luxembourg, près de la frontière.",
+    "ans": "au",
+    "hint": "mannelijk land (le Luxembourg)"
+  },
+  {
+    "id": "pr_42",
+    "before": "Je vais souvent",
+    "after": "France pour voir mes amis.",
+    "ans": "en",
+    "hint": "vrouwelijk land (la France)"
+  },
+  {
+    "id": "pr_43",
+    "before": "Ils rentrent",
+    "after": "Grèce après leurs vacances.",
+    "ans": "de",
+    "hint": "herkomst + vrouwelijk land (la Grèce)"
+  },
+  {
+    "id": "pr_44",
+    "before": "Ma sœur travaille",
+    "after": "Londres.",
+    "ans": "à",
+    "hint": "stad (Londres)"
+  },
+  {
+    "id": "pr_45",
+    "before": "Tu viens",
+    "after": "Portugal, n'est-ce pas ?",
+    "ans": "du",
+    "hint": "herkomst + mannelijk land (le Portugal)"
+  }
+];
+
+    const ITEMS = [
+      ...RAW_VOCAB.map(v => ({
+        id: v.id,
+        cat: v.cat,
+        type: 'vocab',
+        fr: v.fr,
+        nl: v.nl,
+        ex: v.ex || ''
+      })),
+      ...RAW_PREPS.map(p => ({
+        id: p.id,
+        cat: 'prepositions',
+        type: 'prep',
+        before: p.before,
+        after: p.after,
+        ans: p.ans,
+        hint: p.hint,
+        fr: `${p.before} [${p.ans}] ${p.after}`,
+        nl: `${p.ans} (${p.hint})`
+      }))
+    ];
+
+    const STORAGE_KEY = 'lars_frans_progress_v1';
+
+    // =========================================================================
+    // 2. APPLICATIESTATUS & LOCALSTORAGE
+    // =========================================================================
+    let progress = loadProgress();
+    let selectedCats = new Set(CATEGORIES.map(c => c.id));
+    let currentDir = 'both';
+    let currentMode = 'type';
+    let session = null;
+    let pendingResetTarget = null;
+
+    function loadProgress()
+    {
+      try
+      {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      }
+      catch (e)
+      {
+        return {};
+      }
+    }
+
+    function saveProgress()
+    {
+      try
+      {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      }
+      catch (e) {}
+    }
+
+    function getItemStat(id)
+    {
+      if (!progress[id])
+      {
+        return { correct: 0, wrong: 0, streak: 0, status: 'nieuw' };
+      }
+      return progress[id];
+    }
+
+    function recordResult(id, isCorrect)
+    {
+      const st = getItemStat(id);
+      if (isCorrect)
+      {
+        st.correct += 1;
+        st.streak += 1;
+        if (st.status === 'fout')
+        {
+          if (st.streak >= 2) st.status = 'gekend';
+        }
+        else
+        {
+          st.status = 'gekend';
+        }
+      }
+      else
+      {
+        st.wrong += 1;
+        st.streak = 0;
+        st.status = 'fout';
+      }
+      progress[id] = st;
+      saveProgress();
+    }
+
+    function shuffle(arr)
+    {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--)
+      {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // =========================================================================
+    // 3. ANTWOORDCONTROLE (FLEXIBEL MAAR EXACT OP ACCENTEN & LIDWOORDEN)
+    // =========================================================================
+    function cleanStr(s)
+    {
+      return s
+        .toLowerCase()
+        .trim()
+        .replace(/[’`´]/g, "'")
+        .replace(/\s+/g, ' ')
+        .replace(/\s*'\s*/g, "'");
+    }
+
+    function stripGenderNotes(s)
+    {
+      return s
+        .replace(/\(\s*(m|f)\.?\s*\)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function expandCandidates(answerStr)
+    {
+      const base = cleanStr(answerStr);
+      const noGender = cleanStr(stripGenderNotes(answerStr));
+      const set = new Set([base, noGender]);
+
+      const withoutParensContent = cleanStr(stripGenderNotes(answerStr).replace(/\([^)]*\)/g, ''));
+      const withParensMerged = cleanStr(stripGenderNotes(answerStr).replace(/[()]/g, ''));
+      if (withoutParensContent) set.add(withoutParensContent);
+      if (withParensMerged) set.add(withParensMerged);
+
+      for (const item of Array.from(set))
+      {
+        if (item.includes('/'))
+        {
+          item.split('/').forEach(part =>
+          {
+            const p = part.trim();
+            if (p) set.add(p);
+          });
+        }
+        if (item.includes(','))
+        {
+          const parts = item.split(',').map(p => p.trim()).filter(Boolean);
+          parts.forEach(p => set.add(p));
+          if (parts.length === 2 && /^(een|de|het|un|une|le|la|les|des)\s+/.test(parts[0]))
+          {
+            const art = parts[0].match(/^(een|de|het|un|une|le|la|les|des)\s+/)[1];
+            if (!/^(een|de|het|un|une|le|la|les|des)\s+/.test(parts[1]))
+            {
+              set.add(`${art} ${parts[1]}`);
+            }
+          }
+        }
+      }
+
+      return Array.from(set).filter(Boolean);
+    }
+
+    function evaluateAnswer(userInput, targetObj)
+    {
+      const userClean = cleanStr(userInput);
+      if (!userClean) return { ok: false, accentWarning: false };
+
+      if (targetObj.item.type === 'prep')
+      {
+        const expected = cleanStr(targetObj.item.ans);
+        if (userClean === expected) return { ok: true, accentWarning: false };
+        const firstWordAfter = cleanStr(targetObj.item.after.split(/\s+/)[0].replace(/[?.!,;:]/g, ''));
+        if (userClean === `${expected} ${firstWordAfter}` || userClean === `${expected}${firstWordAfter}`)
+        {
+          return { ok: true, accentWarning: false };
+        }
+        return { ok: false, accentWarning: false };
+      }
+
+      const expectedRaw = targetObj.dir === 'nl2fr' ? targetObj.item.fr : targetObj.item.nl;
+      const candidates = expandCandidates(expectedRaw);
+
+      if (candidates.includes(userClean))
+      {
+        return { ok: true, accentWarning: false };
+      }
+
+      const stripAcc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const userNoAcc = stripAcc(userClean);
+      for (const cand of candidates)
+      {
+        if (stripAcc(cand) === userNoAcc)
+        {
+          return { ok: false, accentWarning: true };
+        }
+      }
+
+      return { ok: false, accentWarning: false };
+    }
+
+    // =========================================================================
+    // 4. NAVIGATIE & DASHBOARD
+    // =========================================================================
+    function switchView(view)
+    {
+      ['dashboard', 'practice', 'list'].forEach(v =>
+      {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`nav-${v}`);
+        if (v === view)
+        {
+          btn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        }
+        else
+        {
+          btn.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      if (view === 'dashboard')
+      {
+        renderDashboard();
+      }
+      else if (view === 'list')
+      {
+        renderWordList();
+      }
+      else if (view === 'practice')
+      {
+        if (!session)
+        {
+          document.getElementById('practice-empty').classList.remove('hidden');
+          document.getElementById('practice-active').classList.add('hidden');
+          document.getElementById('practice-done').classList.add('hidden');
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderDashboard()
+    {
+      const total = ITEMS.length;
+      let known = 0, wrong = 0, fresh = 0;
+
+      ITEMS.forEach(item =>
+      {
+        const st = getItemStat(item.id).status;
+        if (st === 'gekend') known++;
+        else if (st === 'fout') wrong++;
+        else fresh++;
+      });
+
+      const pct = total ? Math.round((known / total) * 100) : 0;
+      document.getElementById('dash-total-pct').textContent = `${pct}% gekend (${known}/${total})`;
+      document.getElementById('dash-total-bar').style.width = `${pct}%`;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-known').textContent = known;
+      document.getElementById('stat-wrong').textContent = wrong;
+      document.getElementById('stat-new').textContent = fresh;
+
+      const alertBox = document.getElementById('wrong-alert-box');
+      if (wrong > 0)
+      {
+        alertBox.classList.remove('hidden');
+        document.getElementById('wrong-alert-count').textContent = wrong;
+      }
+      else
+      {
+        alertBox.classList.add('hidden');
+      }
+
+      const grid = document.getElementById('category-grid');
+      grid.innerHTML = '';
+
+      CATEGORIES.forEach(cat =>
+      {
+        const items = ITEMS.filter(w => w.cat === cat.id);
+        let cKnown = 0, cWrong = 0;
+        items.forEach(w =>
+        {
+          const st = getItemStat(w.id).status;
+          if (st === 'gekend') cKnown++;
+          else if (st === 'fout') cWrong++;
+        });
+        const cPct = Math.round((cKnown / items.length) * 100);
+        const isChecked = selectedCats.has(cat.id);
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl border-2 p-4 transition cursor-pointer select-none ${
+          isChecked ? 'border-indigo-500 bg-indigo-50/40' : 'border-slate-200 bg-white hover:border-slate-300'
+        }`;
+        card.onclick = () => toggleCategory(cat.id);
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleCategory('${cat.id}')" class="mt-1 w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+              <div>
+                <div class="font-bold text-slate-900 text-sm leading-snug">${cat.title}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${cat.subtitle} • ${items.length} items</div>
+              </div>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); openResetModal('${cat.id}')" title="Onderdeel resetten" class="text-xs text-slate-400 hover:text-rose-600 font-medium px-1.5 py-0.5 rounded">
+              Reset
+            </button>
+          </div>
+          <div class="mt-3">
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-indigo-700">${cKnown} gekend (${cPct}%)</span>
+              ${cWrong > 0 ? `<span class="text-rose-600">${cWrong} fout</span>` : `<span class="text-slate-400">${items.length - cKnown} nieuw</span>`}
+            </div>
+            <div class="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: ${cPct}%"></div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      updateOptionButtons();
+    }
+
+    function toggleCategory(catId)
+    {
+      if (selectedCats.has(catId)) selectedCats.delete(catId);
+      else selectedCats.add(catId);
+      document.getElementById('start-error').classList.add('hidden');
+      renderDashboard();
+    }
+
+    function selectAllCategories(selectAll)
+    {
+      if (selectAll) selectedCats = new Set(CATEGORIES.map(c => c.id));
+      else selectedCats.clear();
+      document.getElementById('start-error').classList.add('hidden');
+      renderDashboard();
+    }
+
+    function setDirection(dir)
+    {
+      currentDir = dir;
+      updateOptionButtons();
+    }
+
+    function setMode(mode)
+    {
+      currentMode = mode;
+      updateOptionButtons();
+    }
+
+    function updateOptionButtons()
+    {
+      ['both', 'nl2fr', 'fr2nl'].forEach(d =>
+      {
+        const el = document.getElementById(`dir-${d}`);
+        if (d === currentDir)
+        {
+          el.className = 'dir-btn px-4 py-2.5 rounded-xl text-sm border-2 border-indigo-600 bg-indigo-50 text-indigo-900 transition text-left';
+        }
+        else
+        {
+          el.className = 'dir-btn px-4 py-2.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition text-left';
+        }
+      });
+
+      ['type', 'mc', 'flash'].forEach(m =>
+      {
+        const el = document.getElementById(`mode-${m}`);
+        if (m === currentMode)
+        {
+          el.className = 'mode-btn px-4 py-3 rounded-xl text-sm border-2 border-indigo-600 bg-indigo-50 text-indigo-900 transition text-left';
+        }
+        else
+        {
+          el.className = 'mode-btn px-4 py-3 rounded-xl text-sm border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition text-left';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. OEFENSESSIE LOGICA
+    // =========================================================================
+    function buildQuestionEntries(items)
+    {
+      const entries = [];
+      items.forEach(item =>
+      {
+        if (item.type === 'prep')
+        {
+          entries.push({ item, dir: 'prep' });
+        }
+        else if (currentDir === 'both')
+        {
+          entries.push({ item, dir: 'nl2fr' });
+          entries.push({ item, dir: 'fr2nl' });
+        }
+        else
+        {
+          entries.push({ item, dir: currentDir });
+        }
+      });
+      return shuffle(entries);
+    }
+
+    function startSession(type)
+    {
+      const errEl = document.getElementById('start-error');
+      errEl.classList.add('hidden');
+
+      let pool = [];
+      let label = 'Slim trainen';
+
+      if (type === 'wrong-only')
+      {
+        const wrongItems = ITEMS.filter(w => getItemStat(w.id).status === 'fout');
+        if (wrongItems.length === 0)
+        {
+          errEl.textContent = 'Je hebt momenteel geen foute items meer. Goed bezig!';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        pool = buildQuestionEntries(wrongItems);
+        label = 'Alleen foute items';
+      }
+      else
+      {
+        if (selectedCats.size === 0)
+        {
+          errEl.textContent = 'Vink minstens één onderdeel aan om te oefenen.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const catItems = ITEMS.filter(w => selectedCats.has(w.cat));
+
+        if (type === 'smart')
+        {
+          const wrongItems = catItems.filter(w => getItemStat(w.id).status === 'fout');
+          const newItems = catItems.filter(w => getItemStat(w.id).status === 'nieuw');
+          pool = [...buildQuestionEntries(wrongItems), ...buildQuestionEntries(newItems)];
+          label = 'Slim trainen';
+
+          if (pool.length === 0)
+          {
+            errEl.textContent = 'Alle items in de gekozen onderdelen zijn al gekend! Klik op "Alles herhalen" om ze toch nog eens te testen.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+        }
+        else
+        {
+          pool = buildQuestionEntries(catItems);
+          label = 'Alles herhalen';
+        }
+      }
+
+      session = {
+        queue: pool,
+        totalInitial: pool.length,
+        correct: 0,
+        wrong: 0,
+        current: null,
+        awaitingNext: false,
+        lastWasWrong: false,
+        label,
+      };
+
+      document.getElementById('practice-empty').classList.add('hidden');
+      document.getElementById('practice-done').classList.add('hidden');
+      document.getElementById('practice-active').classList.remove('hidden');
+      document.getElementById('session-badge').textContent = label;
+
+      switchView('practice');
+      nextQuestion();
+    }
+
+    function stopSession()
+    {
+      session = null;
+      switchView('dashboard');
+    }
+
+    function nextQuestion()
+    {
+      if (!session) return;
+      if (session.queue.length === 0)
+      {
+        finishSession();
+        return;
+      }
+
+      session.current = session.queue.shift();
+      session.awaitingNext = false;
+      session.lastWasWrong = false;
+
+      updateSessionHeader();
+      renderCurrentQuestion();
+    }
+
+    function updateSessionHeader()
+    {
+      const catObj = CATEGORIES.find(c => c.id === session.current.item.cat);
+      document.getElementById('session-cat-name').textContent = catObj ? catObj.title : '';
+      document.getElementById('session-remaining').textContent = session.queue.length + 1;
+      document.getElementById('session-correct').textContent = session.correct;
+      document.getElementById('session-wrong').textContent = session.wrong;
+
+      const doneSteps = session.correct;
+      const totalSteps = Math.max(session.totalInitial, doneSteps + session.queue.length + 1);
+      const pct = Math.min(100, Math.round((doneSteps / totalSteps) * 100));
+      document.getElementById('session-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderCurrentQuestion()
+    {
+      const entry = session.current;
+      const item = entry.item;
+      const dir = entry.dir;
+      const stat = getItemStat(item.id);
+
+      let dirBadge = '';
+      let promptHtml = '';
+      let subhintText = '';
+      let expectedText = '';
+      let exampleText = '';
+
+      if (dir === 'prep')
+      {
+        dirBadge = 'Préposition invullen';
+        promptHtml = `<span>${escapeHtml(item.before)}</span> <span class="inline-block px-3 py-0.5 mx-1 rounded-lg bg-indigo-50 border-b-2 border-indigo-400 text-indigo-700 font-mono">...</span> <span>${escapeHtml(item.after)}</span>`;
+        subhintText = "Kies uit: à, en, au, aux, de, d', du, des";
+        expectedText = item.ans;
+        exampleText = `Volledige zin: ${item.before} ${item.ans} ${item.after} (${item.hint})`;
+      }
+      else if (dir === 'nl2fr')
+      {
+        dirBadge = 'Nederlands → Frans';
+        promptHtml = escapeHtml(item.nl);
+        subhintText = 'Typ de Franse vertaling (inclusief lidwoord indien van toepassing)';
+        expectedText = item.fr;
+        exampleText = item.ex ? `Voorbeeld: ${item.ex}` : '';
+      }
+      else
+      {
+        dirBadge = 'Frans → Nederlands';
+        promptHtml = escapeHtml(item.fr);
+        subhintText = 'Typ de Nederlandse vertaling';
+        expectedText = item.nl;
+        exampleText = item.ex ? `Voorbeeld: ${item.ex}` : '';
+      }
+
+      if (currentMode === 'flash')
+      {
+        document.getElementById('card-standard').classList.add('hidden');
+        document.getElementById('card-flash').classList.remove('hidden');
+
+        const inner = document.getElementById('flash-inner');
+        inner.style.transition = 'none';
+        inner.classList.remove('rotate-y-180');
+        void inner.offsetWidth;
+        inner.style.transition = '';
+
+        document.getElementById('flash-actions').classList.add('hidden');
+        document.getElementById('flash-flip-hint').classList.remove('hidden');
+
+        document.getElementById('flash-front-label').textContent = dirBadge;
+        document.getElementById('flash-front-text').innerHTML = promptHtml;
+        document.getElementById('flash-back-label').textContent = dir === 'prep' ? 'Juiste préposition' : 'Vertaling';
+        document.getElementById('flash-back-text').textContent = expectedText;
+        document.getElementById('flash-back-ex').textContent = exampleText;
+        return;
+      }
+
+      document.getElementById('card-flash').classList.add('hidden');
+      document.getElementById('card-standard').classList.remove('hidden');
+
+      document.getElementById('q-dir-label').textContent = dirBadge;
+      document.getElementById('q-prompt').innerHTML = promptHtml;
+      document.getElementById('q-subhint').textContent = currentMode === 'type' ? subhintText : 'Kies het juiste antwoord';
+
+      const pill = document.getElementById('q-status-pill');
+      if (stat.status === 'fout')
+      {
+        pill.textContent = `Extra oefenen (reeks: ${stat.streak}/2)`;
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700';
+      }
+      else if (stat.status === 'gekend')
+      {
+        pill.textContent = 'Gekend';
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700';
+      }
+      else
+      {
+        pill.textContent = 'Nieuw';
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600';
+      }
+
+      document.getElementById('feedback-box').classList.add('hidden');
+
+      if (currentMode === 'type')
+      {
+        document.getElementById('area-mc').classList.add('hidden');
+        document.getElementById('area-type').classList.remove('hidden');
+        document.getElementById('accent-bar').classList.toggle('hidden', dir === 'fr2nl');
+
+        const input = document.getElementById('type-input');
+        input.value = '';
+        input.disabled = false;
+        input.placeholder = dir === 'prep' ? "bv. en, au, aux, à, de, d', du, des" : 'Typ hier je antwoord...';
+        input.className = 'w-full px-4 py-3.5 text-base sm:text-lg font-semibold border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:outline-none transition';
+        document.getElementById('btn-check').disabled = false;
+        document.getElementById('btn-dontknow').disabled = false;
+        setTimeout(() => input.focus(), 30);
+      }
+      else
+      {
+        document.getElementById('area-type').classList.add('hidden');
+        const mcArea = document.getElementById('area-mc');
+        mcArea.classList.remove('hidden');
+        mcArea.innerHTML = '';
+
+        let options = [];
+        if (dir === 'prep')
+        {
+          const allPreps = ['à', 'en', 'au', 'aux', 'de', "d'", 'du', 'des'];
+          const distractors = shuffle(allPreps.filter(p => p !== item.ans)).slice(0, 3);
+          options = shuffle([item.ans, ...distractors]);
+        }
+        else
+        {
+          const getVal = w => (dir === 'nl2fr' ? w.fr : w.nl);
+          const correctVal = getVal(item);
+          const sameCatPool = RAW_VOCAB.filter(w => w.cat === item.cat && getVal(w) !== correctVal);
+          const otherPool = RAW_VOCAB.filter(w => getVal(w) !== correctVal);
+          const poolToUse = sameCatPool.length >= 3 ? sameCatPool : otherPool;
+          const uniqueDistractors = Array.from(new Set(shuffle(poolToUse).map(getVal))).filter(v => v !== correctVal).slice(0, 3);
+          options = shuffle([correctVal, ...uniqueDistractors]);
+        }
+
+        options.forEach(optText =>
+        {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mc-opt w-full text-left px-4 py-3.5 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 font-semibold text-slate-800 transition text-sm sm:text-base';
+          btn.textContent = optText;
+          btn.dataset.correct = (optText === expectedText) ? '1' : '0';
+          btn.onclick = () => selectMcOption(btn, optText === expectedText);
+          mcArea.appendChild(btn);
+        });
+      }
+    }
+
+    function escapeHtml(text)
+    {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function insertAccent(char)
+    {
+      const input = document.getElementById('type-input');
+      if (input.disabled) return;
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const val = input.value;
+      input.value = val.slice(0, start) + char + val.slice(end);
+      input.focus();
+      input.setSelectionRange(start + char.length, start + char.length);
+    }
+
+    function checkTypedAnswer()
+    {
+      if (!session || session.awaitingNext) return;
+      const input = document.getElementById('type-input');
+      const userVal = input.value;
+      if (!userVal.trim())
+      {
+        input.focus();
+        return;
+      }
+
+      const res = evaluateAnswer(userVal, session.current);
+      finalizeAnswer(res.ok, userVal, res.accentWarning);
+    }
+
+    function revealDontKnow()
+    {
+      if (!session || session.awaitingNext) return;
+      finalizeAnswer(false, '(niet ingevuld)', false);
+    }
+
+    function selectMcOption(clickedBtn, isCorrect)
+    {
+      if (!session || session.awaitingNext) return;
+      document.querySelectorAll('.mc-opt').forEach(btn =>
+      {
+        btn.disabled = true;
+        if (btn.dataset.correct === '1')
+        {
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+        }
+        else if (btn === clickedBtn && !isCorrect)
+        {
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+        }
+        else
+        {
+          btn.classList.add('opacity-50');
+        }
+      });
+      finalizeAnswer(isCorrect, clickedBtn.textContent, false);
+    }
+
+    function getExpectedDisplay(entry)
+    {
+      if (entry.dir === 'prep') return entry.item.ans;
+      return entry.dir === 'nl2fr' ? entry.item.fr : entry.item.nl;
+    }
+
+    function getExampleDisplay(entry)
+    {
+      if (entry.dir === 'prep')
+      {
+        return `Volledige zin: ${entry.item.before} ${entry.item.ans} ${entry.item.after} — (${entry.item.hint})`;
+      }
+      return entry.item.ex ? `Voorbeeld: ${entry.item.ex}` : '';
+    }
+
+    function finalizeAnswer(isCorrect, userAnswer, accentWarning)
+    {
+      session.awaitingNext = true;
+      session.lastWasWrong = !isCorrect;
+
+      if (currentMode === 'type')
+      {
+        const input = document.getElementById('type-input');
+        input.disabled = true;
+        document.getElementById('btn-check').disabled = true;
+        document.getElementById('btn-dontknow').disabled = true;
+        input.classList.remove('border-slate-200', 'focus:border-indigo-500');
+        input.classList.add(isCorrect ? 'border-emerald-500' : 'border-rose-500', isCorrect ? 'bg-emerald-50/40' : 'bg-rose-50/40');
+      }
+
+      recordResult(session.current.item.id, isCorrect);
+
+      const box = document.getElementById('feedback-box');
+      const title = document.getElementById('feedback-title');
+      const detail = document.getElementById('feedback-detail');
+      const exEl = document.getElementById('feedback-example');
+      const overrideBtn = document.getElementById('btn-override');
+      const requeueNote = document.getElementById('feedback-requeue-note');
+
+      const expected = getExpectedDisplay(session.current);
+      const exText = getExampleDisplay(session.current);
+
+      box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+      if (exText)
+      {
+        exEl.textContent = exText;
+        exEl.classList.remove('hidden');
+      }
+      else
+      {
+        exEl.classList.add('hidden');
+      }
+
+      if (isCorrect)
+      {
+        session.correct++;
+        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+        title.textContent = 'Juist! Goed gedaan.';
+        detail.innerHTML = `Antwoord: <span class="font-bold">${escapeHtml(expected)}</span>`;
+        overrideBtn.classList.add('hidden');
+        requeueNote.classList.add('hidden');
+      }
+      else
+      {
+        session.wrong++;
+        requeueCurrentItem();
+        box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+        title.textContent = accentWarning ? 'Bijna! Let op de accenten.' : 'Niet helemaal juist';
+        detail.innerHTML = `Juiste antwoord: <span class="font-bold text-slate-900">${escapeHtml(expected)}</span>`;
+        overrideBtn.classList.toggle('hidden', currentMode !== 'type');
+        requeueNote.classList.remove('hidden');
+      }
+
+      updateSessionHeader();
+    }
+
+    function overrideAsCorrect()
+    {
+      if (!session || !session.lastWasWrong) return;
+      session.lastWasWrong = false;
+      session.wrong = Math.max(0, session.wrong - 1);
+      session.correct++;
+
+      const id = session.current.item.id;
+      const st = getItemStat(id);
+      st.wrong = Math.max(0, st.wrong - 1);
+      st.correct += 1;
+      st.streak += 1;
+      if (st.wrong === 0 || st.streak >= 2) st.status = 'gekend';
+      progress[id] = st;
+      saveProgress();
+
+      const idx = session.queue.findIndex(e => e.item.id === id && e.dir === session.current.dir);
+      if (idx !== -1) session.queue.splice(idx, 1);
+
+      const box = document.getElementById('feedback-box');
+      box.classList.remove('bg-rose-50', 'border-rose-200', 'text-rose-900');
+      box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+      document.getElementById('feedback-title').textContent = 'Aangepast naar juist.';
+      document.getElementById('btn-override').classList.add('hidden');
+      document.getElementById('feedback-requeue-note').classList.add('hidden');
+
+      updateSessionHeader();
+    }
+
+    function flipFlashcard()
+    {
+      const inner = document.getElementById('flash-inner');
+      const isFlipped = inner.classList.toggle('rotate-y-180');
+      if (isFlipped)
+      {
+        document.getElementById('flash-actions').classList.remove('hidden');
+        document.getElementById('flash-flip-hint').classList.add('hidden');
+      }
+    }
+
+    function answerFlashcard(isCorrect)
+    {
+      if (!session) return;
+      recordResult(session.current.item.id, isCorrect);
+      if (isCorrect)
+      {
+        session.correct++;
+      }
+      else
+      {
+        session.wrong++;
+        requeueCurrentItem();
+      }
+      nextQuestion();
+    }
+
+    function requeueCurrentItem()
+    {
+      const insertIndex = Math.min(session.queue.length, 2 + Math.floor(Math.random() * 2));
+      session.queue.splice(insertIndex, 0, session.current);
+    }
+
+    function finishSession()
+    {
+      document.getElementById('practice-active').classList.add('hidden');
+      document.getElementById('practice-done').classList.remove('hidden');
+      document.getElementById('done-correct').textContent = session.correct;
+      document.getElementById('done-wrong').textContent = session.wrong;
+
+      const stillWrong = ITEMS.filter(w => getItemStat(w.id).status === 'fout').length;
+      document.getElementById('done-wrong-btn').classList.toggle('hidden', stillWrong === 0);
+      session = null;
+    }
+
+    document.addEventListener('keydown', (e) =>
+    {
+      if (document.getElementById('view-practice').classList.contains('hidden')) return;
+      if (!session) return;
+
+      if (currentMode === 'type' && e.key === 'Enter')
+      {
+        e.preventDefault();
+        if (session.awaitingNext) nextQuestion();
+        else checkTypedAnswer();
+      }
+      else if (currentMode === 'mc' && e.key === 'Enter' && session.awaitingNext)
+      {
+        e.preventDefault();
+        nextQuestion();
+      }
+      else if (currentMode === 'flash' && e.code === 'Space')
+      {
+        e.preventDefault();
+        flipFlashcard();
+      }
+    });
+
+    // =========================================================================
+    // 6. WOORDENLIJST OVERZICHT
+    // =========================================================================
+    function initListCategoryFilter()
+    {
+      const sel = document.getElementById('list-cat-filter');
+      CATEGORIES.forEach(c =>
+      {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.title;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderWordList()
+    {
+      const query = document.getElementById('list-search').value.trim().toLowerCase();
+      const catFilter = document.getElementById('list-cat-filter').value;
+      const statusFilter = document.getElementById('list-status-filter').value;
+
+      const filtered = ITEMS.filter(item =>
+      {
+        if (catFilter !== 'all' && item.cat !== catFilter) return false;
+        const st = getItemStat(item.id).status;
+        if (statusFilter !== 'all' && st !== statusFilter) return false;
+        if (query && !item.fr.toLowerCase().includes(query) && !item.nl.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      document.getElementById('list-count').textContent = filtered.length;
+      const tbody = document.getElementById('word-table-body');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0)
+      {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Geen items gevonden voor deze filter.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(item =>
+      {
+        const st = getItemStat(item.id);
+        const catObj = CATEGORIES.find(c => c.id === item.cat);
+        let badge = `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-600">Nieuw</span>`;
+        if (st.status === 'gekend')
+        {
+          badge = `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700">Gekend</span>`;
+        }
+        else if (st.status === 'fout')
+        {
+          badge = `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-700">Fout (${st.streak}/2)</span>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition';
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(item.fr)}</td>
+          <td class="py-2.5 px-4 text-slate-700">${escapeHtml(item.nl)}</td>
+          <td class="py-2.5 px-4 text-xs text-slate-500 hidden md:table-cell">${catObj ? catObj.title : ''}</td>
+          <td class="py-2.5 px-4 text-center text-xs font-bold whitespace-nowrap">
+            <span class="text-emerald-600">${st.correct}</span> / <span class="text-rose-600">${st.wrong}</span>
+          </td>
+          <td class="py-2.5 px-4 text-center whitespace-nowrap">${badge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 7. RESET & SYNC MODALS
+    // =========================================================================
+    function openResetModal(target)
+    {
+      pendingResetTarget = target;
+      const textEl = document.getElementById('reset-modal-text');
+      if (target === 'all')
+      {
+        textEl.textContent = `Weet je zeker dat je de volledige voortgang voor alle ${ITEMS.length} oefenitems wil wissen?`;
+      }
+      else
+      {
+        const cat = CATEGORIES.find(c => c.id === target);
+        textEl.textContent = `Weet je zeker dat je de voortgang voor "${cat ? cat.title : target}" wil wissen?`;
+      }
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal()
+    {
+      pendingResetTarget = null;
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset()
+    {
+      if (pendingResetTarget === 'all')
+      {
+        progress = {};
+      }
+      else if (pendingResetTarget)
+      {
+        ITEMS.filter(w => w.cat === pendingResetTarget).forEach(w =>
+        {
+          delete progress[w.id];
+        });
+      }
+      saveProgress();
+      closeResetModal();
+      renderDashboard();
+    }
+
+    function openSyncModal()
+    {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(progress))));
+      document.getElementById('sync-export-input').value = encoded;
+      document.getElementById('sync-import-input').value = '';
+      document.getElementById('sync-feedback').classList.add('hidden');
+      document.getElementById('btn-copy-sync').textContent = 'Kopiëren';
+      document.getElementById('sync-modal').classList.remove('hidden');
+    }
+
+    function closeSyncModal()
+    {
+      document.getElementById('sync-modal').classList.add('hidden');
+    }
+
+    function copySyncCode()
+    {
+      const input = document.getElementById('sync-export-input');
+      input.select();
+      navigator.clipboard.writeText(input.value).then(() =>
+      {
+        const btn = document.getElementById('btn-copy-sync');
+        btn.textContent = 'Gekopieerd!';
+        setTimeout(() =>
+        {
+          btn.textContent = 'Kopiëren';
+        }, 2000);
+      });
+    }
+
+    function importSyncCode()
+    {
+      const raw = document.getElementById('sync-import-input').value.trim();
+      const fb = document.getElementById('sync-feedback');
+      fb.classList.remove('hidden', 'text-emerald-600', 'text-rose-600');
+
+      if (!raw)
+      {
+        fb.textContent = 'Plak eerst een geldige code.';
+        fb.classList.add('text-rose-600');
+        return;
+      }
+
+      try
+      {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (typeof decoded !== 'object' || decoded === null || Array.isArray(decoded))
+        {
+          throw new Error('Ongeldig formaat');
+        }
+        progress = decoded;
+        saveProgress();
+        renderDashboard();
+        fb.textContent = 'Voortgang succesvol ingeladen!';
+        fb.classList.add('text-emerald-600');
+        setTimeout(() => closeSyncModal(), 1000);
+      }
+      catch (e)
+      {
+        fb.textContent = 'Deze code is ongeldig of onvolledig. Kopieer ze opnieuw.';
+        fb.classList.add('text-rose-600');
+      }
+    }
+
+    // =========================================================================
+    // 8. INITIALISATIE
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () =>
+    {
+      document.querySelectorAll('.app-version').forEach(el =>
+      {
+        el.textContent = `v${APP_VERSION}`;
+      });
+      initListCategoryFilter();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
