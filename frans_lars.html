@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Frans Examentrainer — Lars (3LAWE)</title>
-  <script>const APP_VERSION = '1.7';</script>
+  <script>const APP_VERSION = '1.8';</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2852,6 +2852,7 @@
         current: null,
         awaitingNext: false,
         lastWasWrong: false,
+        lastTypedAnswer: '',
         label,
       };
 
@@ -2882,6 +2883,7 @@
       session.current = session.queue.shift();
       session.awaitingNext = false;
       session.lastWasWrong = false;
+      session.lastTypedAnswer = '';
 
       updateSessionHeader();
       renderCurrentQuestion();
@@ -3121,6 +3123,7 @@
     {
       session.awaitingNext = true;
       session.lastWasWrong = !isCorrect;
+      session.lastTypedAnswer = (!isCorrect && currentMode === 'type' && typeof userAnswer === 'string') ? userAnswer.trim() : '';
 
       if (currentMode === 'type')
       {
@@ -3179,14 +3182,52 @@
       updateSessionHeader();
     }
 
+    function appendExtraToEditEntry(itemId, dir, extraAnswer)
+    {
+      if (!extraAnswer || extraAnswer === '(niet ingevuld)') return false;
+      const item = ITEMS.find(i => i.id === itemId);
+      const orig = ORIGINALS[itemId];
+      if (!item || !orig) return false;
+
+      const currentExpected = getExpectedDisplay({ item, dir });
+      const existingCandidates = expandCandidates(currentExpected);
+      const typedCandidates = expandCandidates(extraAnswer);
+      const alreadyAccepted = typedCandidates.some(tc => existingCandidates.includes(tc));
+      if (alreadyAccepted) return false;
+
+      const entry = Object.assign({ }, customEdits[itemId] || { });
+      if (item.type === 'prep')
+      {
+        entry.extraAns = entry.extraAns ? `${entry.extraAns} / ${extraAnswer}` : extraAnswer;
+      }
+      else if (dir === 'nl2fr')
+      {
+        entry.extraFr = entry.extraFr ? `${entry.extraFr} / ${extraAnswer}` : extraAnswer;
+      }
+      else if (dir === 'fr2nl')
+      {
+        entry.extraNl = entry.extraNl ? `${entry.extraNl} / ${extraAnswer}` : extraAnswer;
+      }
+
+      customEdits[itemId] = entry;
+      saveEdits();
+      applySavedEdits();
+      updateEditsBanner();
+      return true;
+    }
+
     function overrideAsCorrect()
     {
       if (!session || !session.lastWasWrong) return;
+      const typedToAdd = session.lastTypedAnswer;
+      const currentEntry = session.current;
+
       session.lastWasWrong = false;
+      session.lastTypedAnswer = '';
       session.wrong = Math.max(0, session.wrong - 1);
       session.correct++;
 
-      const id = session.current.item.id;
+      const id = currentEntry.item.id;
       const st = getItemStat(id);
       st.wrong = Math.max(0, st.wrong - 1);
       st.correct += 1;
@@ -3195,13 +3236,22 @@
       progress[id] = st;
       saveProgress();
 
-      const idx = session.queue.findIndex(e => e.item.id === id && e.dir === session.current.dir);
+      const addedExtra = currentMode === 'type' ? appendExtraToEditEntry(id, currentEntry.dir, typedToAdd) : false;
+
+      const idx = session.queue.findIndex(e => e.item.id === id && e.dir === currentEntry.dir);
       if (idx !== -1) session.queue.splice(idx, 1);
 
       const box = document.getElementById('feedback-box');
       box.classList.remove('bg-rose-50', 'border-rose-200', 'text-rose-900');
       box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-      document.getElementById('feedback-title').textContent = 'Aangepast naar juist.';
+      document.getElementById('feedback-title').textContent = addedExtra
+        ? 'Aangepast naar juist en toegevoegd aan geldige antwoorden.'
+        : 'Aangepast naar juist.';
+      if (addedExtra)
+      {
+        const updatedExpected = getExpectedDisplay(currentEntry);
+        document.getElementById('feedback-detail').innerHTML = `Geldige antwoorden: <span class="font-bold">${escapeHtml(updatedExpected)}</span>`;
+      }
       document.getElementById('btn-override').classList.add('hidden');
       document.getElementById('feedback-requeue-note').classList.add('hidden');
 
@@ -3488,237 +3538,4 @@
       if (item.type === 'prep')
       {
         const newAns = document.getElementById('edit-prep-input').value.trim();
-        const addAns = document.getElementById('edit-add-prep-input').value.trim();
-        if (!newAns)
-        {
-          errEl.textContent = 'Vul een préposition in.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        const entry = {};
-        if (newAns !== orig.ans) entry.ans = newAns;
-        if (addAns) entry.extraAns = addAns;
-
-        if (Object.keys(entry).length === 0)
-        {
-          delete customEdits[editingItemId];
-        }
-        else
-        {
-          customEdits[editingItemId] = entry;
-        }
-      }
-      else
-      {
-        const newFr = document.getElementById('edit-fr-input').value.trim();
-        const newNl = document.getElementById('edit-nl-input').value.trim();
-        const addFr = document.getElementById('edit-add-fr-input').value.trim();
-        const addNl = document.getElementById('edit-add-nl-input').value.trim();
-        if (!newFr || !newNl)
-        {
-          errEl.textContent = 'Vul zowel het Franse als het Nederlandse veld in.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        const entry = {};
-        if (newFr !== orig.fr) entry.fr = newFr;
-        if (newNl !== orig.nl) entry.nl = newNl;
-        if (addFr) entry.extraFr = addFr;
-        if (addNl) entry.extraNl = addNl;
-
-        if (Object.keys(entry).length === 0)
-        {
-          delete customEdits[editingItemId];
-        }
-        else
-        {
-          customEdits[editingItemId] = entry;
-        }
-      }
-
-      saveEdits();
-      applySavedEdits();
-
-      if (editingFromPractice && session && session.current && session.current.item.id === editingItemId)
-      {
-        const expected = getExpectedDisplay(session.current);
-        document.getElementById('feedback-detail').innerHTML = `Aangepast antwoord: <span class="font-bold text-slate-900">${escapeHtml(expected)}</span>`;
-        if (session.lastWasWrong)
-        {
-          overrideAsCorrect();
-        }
-      }
-
-      const targetId = editingItemId;
-      refreshActiveFlashcardIfCurrent(targetId);
-      closeEditModal();
-      renderWordList();
-      if (document.getElementById('view-list').classList.contains('hidden'))
-      {
-        updateEditsBanner();
-      }
-    }
-
-    function revertCurrentEdit()
-    {
-      if (!editingItemId) return;
-      delete customEdits[editingItemId];
-      saveEdits();
-      applySavedEdits();
-
-      if (editingFromPractice && session && session.current && session.current.item.id === editingItemId)
-      {
-        const expected = getExpectedDisplay(session.current);
-        document.getElementById('feedback-detail').innerHTML = `Antwoord: <span class="font-bold text-slate-900">${escapeHtml(expected)}</span>`;
-      }
-
-      const targetId = editingItemId;
-      refreshActiveFlashcardIfCurrent(targetId);
-      closeEditModal();
-      renderWordList();
-      if (document.getElementById('view-list').classList.contains('hidden'))
-      {
-        updateEditsBanner();
-      }
-    }
-
-    function copyEditsList()
-    {
-      const rows = getFormattedEditLines();
-      if (rows.length === 0) return;
-
-      const text = `Aanpassingen woordenlijst Frans (Lars):\n${rows.map(r => r.plain).join('\n')}`;
-      navigator.clipboard.writeText(text).then(() =>
-      {
-        const btn = document.getElementById('btn-copy-edits');
-        btn.textContent = 'Gekopieerd!';
-        setTimeout(() =>
-        {
-          btn.textContent = 'Aanpassingen kopiëren';
-        }, 2000);
-      });
-    }
-
-    // =========================================================================
-    // 7. RESET & SYNC MODALS
-    // =========================================================================
-    function openResetModal(target)
-    {
-      pendingResetTarget = target;
-      const textEl = document.getElementById('reset-modal-text');
-      if (target === 'all')
-      {
-        textEl.textContent = `Weet je zeker dat je de volledige voortgang voor alle ${ITEMS.length} oefenitems wil wissen?`;
-      }
-      else
-      {
-        const cat = CATEGORIES.find(c => c.id === target);
-        textEl.textContent = `Weet je zeker dat je de voortgang voor "${cat ? cat.title : target}" wil wissen?`;
-      }
-      document.getElementById('reset-modal').classList.remove('hidden');
-    }
-
-    function closeResetModal()
-    {
-      pendingResetTarget = null;
-      document.getElementById('reset-modal').classList.add('hidden');
-    }
-
-    function confirmReset()
-    {
-      if (pendingResetTarget === 'all')
-      {
-        progress = {};
-      }
-      else if (pendingResetTarget)
-      {
-        ITEMS.filter(w => w.cat === pendingResetTarget).forEach(w =>
-        {
-          delete progress[w.id];
-        });
-      }
-      saveProgress();
-      closeResetModal();
-      renderDashboard();
-    }
-
-    function openSyncModal()
-    {
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(progress))));
-      document.getElementById('sync-export-input').value = encoded;
-      document.getElementById('sync-import-input').value = '';
-      document.getElementById('sync-feedback').classList.add('hidden');
-      document.getElementById('btn-copy-sync').textContent = 'Kopiëren';
-      document.getElementById('sync-modal').classList.remove('hidden');
-    }
-
-    function closeSyncModal()
-    {
-      document.getElementById('sync-modal').classList.add('hidden');
-    }
-
-    function copySyncCode()
-    {
-      const input = document.getElementById('sync-export-input');
-      input.select();
-      navigator.clipboard.writeText(input.value).then(() =>
-      {
-        const btn = document.getElementById('btn-copy-sync');
-        btn.textContent = 'Gekopieerd!';
-        setTimeout(() =>
-        {
-          btn.textContent = 'Kopiëren';
-        }, 2000);
-      });
-    }
-
-    function importSyncCode()
-    {
-      const raw = document.getElementById('sync-import-input').value.trim();
-      const fb = document.getElementById('sync-feedback');
-      fb.classList.remove('hidden', 'text-emerald-600', 'text-rose-600');
-
-      if (!raw)
-      {
-        fb.textContent = 'Plak eerst een geldige code.';
-        fb.classList.add('text-rose-600');
-        return;
-      }
-
-      try
-      {
-        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
-        if (typeof decoded !== 'object' || decoded === null || Array.isArray(decoded))
-        {
-          throw new Error('Ongeldig formaat');
-        }
-        progress = decoded;
-        saveProgress();
-        renderDashboard();
-        fb.textContent = 'Voortgang succesvol ingeladen!';
-        fb.classList.add('text-emerald-600');
-        setTimeout(() => closeSyncModal(), 1000);
-      }
-      catch (e)
-      {
-        fb.textContent = 'Deze code is ongeldig of onvolledig. Kopieer ze opnieuw.';
-        fb.classList.add('text-rose-600');
-      }
-    }
-
-    // =========================================================================
-    // 8. INITIALISATIE
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () =>
-    {
-      document.querySelectorAll('.app-version').forEach(el =>
-      {
-        el.textContent = `v${APP_VERSION}`;
-      });
-      initListCategoryFilter();
-      updateEditsBanner();
-      renderDashboard();
-    });
-  </script>
-</body>
-</html>
+        const addAns =
