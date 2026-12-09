@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Frans Examentrainer — Lars (3LAWE)</title>
-  <script>const APP_VERSION = '1.5';</script>
+  <script>const APP_VERSION = '1.6';</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -647,20 +647,32 @@
 
       <div id="edit-vocab-fields" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Frans</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Frans (huidig antwoord verbeteren)</label>
           <input id="edit-fr-input" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:border-indigo-500 focus:outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Nederlands</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Extra juist Frans antwoord toevoegen</label>
+          <input id="edit-add-fr-input" type="text" placeholder="Optioneel, bv. een synoniem..." class="w-full px-3.5 py-2 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/30 text-sm font-medium focus:border-indigo-500 focus:bg-white focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Nederlands (huidig antwoord verbeteren)</label>
           <input id="edit-nl-input" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Extra juist Nederlands antwoord toevoegen</label>
+          <input id="edit-add-nl-input" type="text" placeholder="Optioneel, bv. een extra betekenis..." class="w-full px-3.5 py-2 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/30 text-sm font-medium focus:border-indigo-500 focus:bg-white focus:outline-none" />
         </div>
       </div>
 
       <div id="edit-prep-fields" class="hidden space-y-3">
         <p id="edit-prep-sentence" class="text-sm font-medium text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200"></p>
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Juiste préposition</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Juiste préposition (verbeteren)</label>
           <input id="edit-prep-input" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Extra juiste préposition toevoegen</label>
+          <input id="edit-add-prep-input" type="text" placeholder="Optioneel, bv. de / d'" class="w-full px-3.5 py-2 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/30 text-sm font-medium focus:border-indigo-500 focus:bg-white focus:outline-none" />
         </div>
       </div>
 
@@ -2365,6 +2377,16 @@
       catch (e) {}
     }
 
+    function mergeExtraAnswer(baseVal, extraVal)
+    {
+      if (!extraVal) return baseVal;
+      const existingParts = expandCandidates(baseVal);
+      const extraParts = expandCandidates(extraVal);
+      const hasNew = extraParts.some(ep => !existingParts.includes(ep));
+      if (!hasNew) return baseVal;
+      return `${baseVal} / ${extraVal}`;
+    }
+
     function applySavedEdits()
     {
       ITEMS.forEach(item =>
@@ -2373,14 +2395,20 @@
         const ed = customEdits[item.id];
         if (item.type === 'prep')
         {
-          item.ans = (ed && ed.ans) ? ed.ans : orig.ans;
+          const baseAns = (ed && ed.ans) ? ed.ans : orig.ans;
+          const extraAns = (ed && ed.extraAns) ? ed.extraAns : '';
+          item.ans = mergeExtraAnswer(baseAns, extraAns);
           item.fr = `${item.before} [${item.ans}] ${item.after}`;
           item.nl = `${item.ans} (${item.hint})`;
         }
         else
         {
-          item.fr = (ed && ed.fr) ? ed.fr : orig.fr;
-          item.nl = (ed && ed.nl) ? ed.nl : orig.nl;
+          const baseFr = (ed && ed.fr) ? ed.fr : orig.fr;
+          const baseNl = (ed && ed.nl) ? ed.nl : orig.nl;
+          const extraFr = (ed && ed.extraFr) ? ed.extraFr : '';
+          const extraNl = (ed && ed.extraNl) ? ed.extraNl : '';
+          item.fr = mergeExtraAnswer(baseFr, extraFr);
+          item.nl = mergeExtraAnswer(baseNl, extraNl);
           const rawObj = RAW_VOCAB.find(v => v.id === item.id);
           if (rawObj)
           {
@@ -3336,19 +3364,26 @@
       {
         const item = ITEMS.find(i => i.id === id);
         const orig = ORIGINALS[id];
+        const ed = customEdits[id] || {};
         if (!item || !orig) return null;
         if (item.type === 'prep')
         {
+          const extraNote = ed.extraAns ? ` (+ extra: "${ed.extraAns}")` : '';
           return {
             id,
-            plain: `- [${id}] ${item.before} [...] ${item.after} : "${orig.ans}" -> "${item.ans}"`,
-            html: `<span class="font-mono text-[11px] text-slate-400">[${escapeHtml(id)}]</span> ${escapeHtml(item.before)} <span class="font-mono">[...]</span> ${escapeHtml(item.after)} : <span class="line-through text-rose-700">${escapeHtml(orig.ans)}</span> &rarr; <span class="font-bold text-emerald-800">${escapeHtml(item.ans)}</span>`
+            plain: `- [${id}] ${item.before} [...] ${item.after} : "${orig.ans}" -> "${item.ans}"${extraNote}`,
+            html: `<span class="font-mono text-[11px] text-slate-400">[${escapeHtml(id)}]</span> ${escapeHtml(item.before)} <span class="font-mono">[...]</span> ${escapeHtml(item.after)} : <span class="line-through text-rose-700">${escapeHtml(orig.ans)}</span> &rarr; <span class="font-bold text-emerald-800">${escapeHtml(item.ans)}</span>${ed.extraAns ? ` <span class="text-indigo-700 font-semibold">(+ ${escapeHtml(ed.extraAns)})</span>` : ''}`
           };
         }
+        const extras = [];
+        if (ed.extraFr) extras.push(`+ FR: "${ed.extraFr}"`);
+        if (ed.extraNl) extras.push(`+ NL: "${ed.extraNl}"`);
+        const extraPlain = extras.length ? ` (${extras.join(', ')})` : '';
+        const extraHtml = extras.length ? ` <span class="text-indigo-700 font-semibold">(${escapeHtml(extras.join(', '))})</span>` : '';
         return {
           id,
-          plain: `- [${id}] "${orig.fr}" = "${orig.nl}" -> "${item.fr}" = "${item.nl}"`,
-          html: `<span class="font-mono text-[11px] text-slate-400">[${escapeHtml(id)}]</span> <span class="line-through text-rose-700">${escapeHtml(orig.fr)} (${escapeHtml(orig.nl)})</span> &rarr; <span class="font-bold text-emerald-800">${escapeHtml(item.fr)} (${escapeHtml(item.nl)})</span>`
+          plain: `- [${id}] "${orig.fr}" = "${orig.nl}" -> "${item.fr}" = "${item.nl}"${extraPlain}`,
+          html: `<span class="font-mono text-[11px] text-slate-400">[${escapeHtml(id)}]</span> <span class="line-through text-rose-700">${escapeHtml(orig.fr)} (${escapeHtml(orig.nl)})</span> &rarr; <span class="font-bold text-emerald-800">${escapeHtml(item.fr)} (${escapeHtml(item.nl)})</span>${extraHtml}`
         };
       }).filter(Boolean);
     }
@@ -3399,19 +3434,24 @@
       const revertBtn = document.getElementById('btn-revert-edit');
       revertBtn.classList.toggle('hidden', !customEdits[id]);
 
+      const prevEd = customEdits[id] || {};
+
       if (item.type === 'prep')
       {
         document.getElementById('edit-vocab-fields').classList.add('hidden');
         document.getElementById('edit-prep-fields').classList.remove('hidden');
         document.getElementById('edit-prep-sentence').textContent = `${item.before} [...] ${item.after}`;
-        document.getElementById('edit-prep-input').value = item.ans;
+        document.getElementById('edit-prep-input').value = prevEd.ans || orig.ans;
+        document.getElementById('edit-add-prep-input').value = prevEd.extraAns || '';
       }
       else
       {
         document.getElementById('edit-prep-fields').classList.add('hidden');
         document.getElementById('edit-vocab-fields').classList.remove('hidden');
-        document.getElementById('edit-fr-input').value = item.fr;
-        document.getElementById('edit-nl-input').value = item.nl;
+        document.getElementById('edit-fr-input').value = prevEd.fr || orig.fr;
+        document.getElementById('edit-nl-input').value = prevEd.nl || orig.nl;
+        document.getElementById('edit-add-fr-input').value = prevEd.extraFr || '';
+        document.getElementById('edit-add-nl-input').value = prevEd.extraNl || '';
       }
 
       document.getElementById('edit-modal').classList.remove('hidden');
@@ -3435,38 +3475,51 @@
       if (item.type === 'prep')
       {
         const newAns = document.getElementById('edit-prep-input').value.trim();
+        const addAns = document.getElementById('edit-add-prep-input').value.trim();
         if (!newAns)
         {
           errEl.textContent = 'Vul een préposition in.';
           errEl.classList.remove('hidden');
           return;
         }
-        if (newAns === orig.ans)
+        const entry = {};
+        if (newAns !== orig.ans) entry.ans = newAns;
+        if (addAns) entry.extraAns = addAns;
+
+        if (Object.keys(entry).length === 0)
         {
           delete customEdits[editingItemId];
         }
         else
         {
-          customEdits[editingItemId] = { ans: newAns };
+          customEdits[editingItemId] = entry;
         }
       }
       else
       {
         const newFr = document.getElementById('edit-fr-input').value.trim();
         const newNl = document.getElementById('edit-nl-input').value.trim();
+        const addFr = document.getElementById('edit-add-fr-input').value.trim();
+        const addNl = document.getElementById('edit-add-nl-input').value.trim();
         if (!newFr || !newNl)
         {
           errEl.textContent = 'Vul zowel het Franse als het Nederlandse veld in.';
           errEl.classList.remove('hidden');
           return;
         }
-        if (newFr === orig.fr && newNl === orig.nl)
+        const entry = {};
+        if (newFr !== orig.fr) entry.fr = newFr;
+        if (newNl !== orig.nl) entry.nl = newNl;
+        if (addFr) entry.extraFr = addFr;
+        if (addNl) entry.extraNl = addNl;
+
+        if (Object.keys(entry).length === 0)
         {
           delete customEdits[editingItemId];
         }
         else
         {
-          customEdits[editingItemId] = { fr: newFr, nl: newNl };
+          customEdits[editingItemId] = entry;
         }
       }
 
