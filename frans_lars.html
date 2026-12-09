@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Frans Examentrainer — Lars (3LAWE)</title>
-  <script>const APP_VERSION = '1.6';</script>
+  <script>const APP_VERSION = '1.7';</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3416,14 +3416,27 @@
     {
       if (!session || !session.current || session.current.item.id !== itemId) return;
       if (currentMode !== 'flash') return;
-      const expected = getExpectedDisplay(session.current);
+      const entry = session.current;
+      const item = entry.item;
+      const expected = getExpectedDisplay(entry);
+      const exText = getExampleDisplay(entry);
+      if (entry.dir === 'nl2fr')
+      {
+        document.getElementById('flash-front-text').textContent = item.nl;
+      }
+      else if (entry.dir === 'fr2nl')
+      {
+        document.getElementById('flash-front-text').textContent = item.fr;
+      }
       document.getElementById('flash-back-text').textContent = expected;
+      document.getElementById('flash-back-ex').textContent = exText;
     }
 
     function openEditModal(id, fromPractice)
     {
       const item = ITEMS.find(i => i.id === id);
-      if (!item) return;
+      const orig = ORIGINALS[id];
+      if (!item || !orig) return;
 
       editingItemId = id;
       editingFromPractice = !!fromPractice;
@@ -3536,10 +3549,14 @@
         }
       }
 
-      refreshActiveFlashcardIfCurrent(editingItemId);
       const targetId = editingItemId;
+      refreshActiveFlashcardIfCurrent(targetId);
       closeEditModal();
       renderWordList();
+      if (document.getElementById('view-list').classList.contains('hidden'))
+      {
+        updateEditsBanner();
+      }
     }
 
     function revertCurrentEdit()
@@ -3555,10 +3572,14 @@
         document.getElementById('feedback-detail').innerHTML = `Antwoord: <span class="font-bold text-slate-900">${escapeHtml(expected)}</span>`;
       }
 
-      refreshActiveFlashcardIfCurrent(editingItemId);
       const targetId = editingItemId;
+      refreshActiveFlashcardIfCurrent(targetId);
       closeEditModal();
       renderWordList();
+      if (document.getElementById('view-list').classList.contains('hidden'))
+      {
+        updateEditsBanner();
+      }
     }
 
     function copyEditsList()
