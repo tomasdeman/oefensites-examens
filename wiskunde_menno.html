@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wiskunde Examentrainer — Menno (1e jaar)</title>
+  <script>const APP_VERSION = '1.3';</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config =
+    {
+      theme:
+      {
+        extend:
+        {
+          fontFamily:
+          {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body
+    {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #fafafa;
+      color: #09090b;
+      -webkit-font-smoothing: antialiased;
+    }
+    .perspective
+    {
+      -webkit-perspective: 1200px;
+      perspective: 1200px;
+    }
+    .preserve-3d
+    {
+      -webkit-transform-style: preserve-3d;
+      transform-style: preserve-3d;
+    }
+    .backface-hidden
+    {
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      -webkit-transform: translateZ(1px);
+      transform: translateZ(1px);
+    }
+    .rotate-y-180
+    {
+      -webkit-transform: rotateY(180deg) translateZ(1px);
+      transform: rotateY(180deg) translateZ(1px);
+    }
+    @keyframes fadeSlideIn
+    {
+      0% { opacity: 0; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-pop
+    {
+      animation: fadeSlideIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @media print
+    {
+      body
+      {
+        background: #ffffff !important;
+        color: #09090b !important;
+      }
+      header,
+      #view-dashboard,
+      #view-practice,
+      #reset-modal,
+      #sync-modal,
+      .no-print
+      {
+        display: none !important;
+      }
+      #view-list
+      {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      main
+      {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .print-header
+      {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-zinc-900 selection:text-white">
+
+  <!-- Minimalistische sticky header -->
+  <header class="bg-white/80 backdrop-blur-md border-b border-zinc-200/80 sticky top-0 z-30 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="index.html" title="Terug naar overzicht" class="w-9 h-9 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center font-bold text-sm tracking-tight transition shrink-0">
+          WI
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-semibold text-zinc-900 tracking-tight truncate">Wiskunde Examentrainer</h1>
+            <span class="app-version text-[11px] font-mono font-medium px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 border border-zinc-200/80"></span>
+          </div>
+          <p class="text-xs text-zinc-500 truncate hidden sm:block">Menno • 1e jaar • Hoofdstuk 1–5: Getallen, verzamelingen, figuren, rechten, hoeken, bewerkingen &amp; grafieken</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center bg-zinc-100/90 p-1 rounded-lg border border-zinc-200/60 gap-0.5 shrink-0">
+        <button id="nav-dashboard" onclick="switchView('dashboard')" class="nav-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all bg-white text-zinc-900 shadow-2xs">
+          Dashboard
+        </button>
+        <button id="nav-practice" onclick="switchView('practice')" class="nav-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-zinc-500 hover:text-zinc-900">
+          Oefenen
+        </button>
+        <button id="nav-list" onclick="switchView('list')" class="nav-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-zinc-500 hover:text-zinc-900">
+          Begrippenlijst
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hoofdinhoud -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="space-y-6">
+
+      <!-- Clean voortgangskaart -->
+      <div class="bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-7 shadow-2xs space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <a href="index.html" class="text-xs font-medium text-zinc-500 hover:text-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-200 hover:border-zinc-300 transition">
+              &larr; Overzicht
+            </a>
+            <span class="text-xs font-medium text-zinc-400">Hoofdstuk 1–5 (bundel)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openSyncModal()" class="text-xs font-medium text-zinc-600 hover:text-zinc-900 px-3 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 transition">
+              Overzetten
+            </button>
+            <button onclick="openResetModal('all')" class="text-xs font-medium text-zinc-500 hover:text-rose-600 px-3 py-1.5 rounded-lg border border-zinc-200 hover:border-rose-200 hover:bg-rose-50/50 transition">
+              Resetten
+            </button>
+          </div>
+        </div>
+
+        <!-- Totale voortgangsbalk -->
+        <div class="space-y-2">
+          <div class="flex items-baseline justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Beheersing leerstof</span>
+            <span id="dash-total-pct" class="text-sm font-semibold text-zinc-900 tabular-nums">0% gekend</span>
+          </div>
+          <div class="w-full h-2 bg-zinc-100 rounded-full overflow-hidden">
+            <div id="dash-total-bar" class="h-full bg-zinc-900 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 5 Strakke Stat-tegels -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-1">
+          <div class="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3.5">
+            <div class="text-[11px] font-medium text-zinc-500">Actief</div>
+            <div id="stat-total" class="text-2xl font-bold text-zinc-900 mt-1 tabular-nums">0</div>
+          </div>
+          <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-3.5">
+            <div class="text-[11px] font-medium text-emerald-700">Gekend (2/2)</div>
+            <div id="stat-known" class="text-2xl font-bold text-emerald-700 mt-1 tabular-nums">0</div>
+          </div>
+          <div class="rounded-xl border border-amber-200/80 bg-amber-50/40 p-3.5">
+            <div class="text-[11px] font-medium text-amber-700">In controle (1/2)</div>
+            <div id="stat-review" class="text-2xl font-bold text-amber-700 mt-1 tabular-nums">0</div>
+          </div>
+          <div class="rounded-xl border border-rose-200/80 bg-rose-50/40 p-3.5">
+            <div class="text-[11px] font-medium text-rose-700">Fout</div>
+            <div id="stat-wrong" class="text-2xl font-bold text-rose-700 mt-1 tabular-nums">0</div>
+          </div>
+          <div class="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3.5 col-span-2 sm:col-span-1">
+            <div class="text-[11px] font-medium text-zinc-500">Overgeslagen</div>
+            <div id="stat-ignored" class="text-2xl font-bold text-zinc-600 mt-1 tabular-nums">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Snelle actie: Alleen foute items -->
+      <div id="wrong-alert-box" class="hidden bg-white border border-rose-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+        <div class="flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0 font-bold text-sm">
+            !
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-zinc-900">Extra aandacht nodig</h3>
+            <p class="text-xs sm:text-sm text-zinc-600 mt-0.5">
+              Er staan <span id="wrong-alert-count" class="font-semibold text-rose-600">0</span> item(s) op fout. Werk ze weg door ze opnieuw juist te beantwoorden.
+            </p>
+          </div>
+        </div>
+        <button onclick="startSession('wrong-only')" class="shrink-0 bg-rose-600 hover:bg-rose-700 text-white font-medium px-4 py-2.5 rounded-xl transition text-xs sm:text-sm">
+          Foute items oefenen
+        </button>
+      </div>
+
+      <!-- Instellingen voor oefensessie -->
+      <div class="bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-7 shadow-2xs space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold text-zinc-900">Oefensessie configureren</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Items worden pas als gekend gemarkeerd na 2 juiste antwoorden op verschillende momenten.</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="selectAllCategories(true)" class="text-xs font-medium text-zinc-600 hover:text-zinc-900 px-2.5 py-1 rounded-md hover:bg-zinc-100 transition">Alles</button>
+            <button onclick="selectAllCategories(false)" class="text-xs font-medium text-zinc-400 hover:text-zinc-700 px-2.5 py-1 rounded-md hover:bg-zinc-100 transition">Geen</button>
+          </div>
+        </div>
+
+        <!-- Categorie-kaarten -->
+        <div id="category-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <!-- Dynamisch ingevuld door JS -->
+        </div>
+
+        <!-- Vraagrichting & Oefenvorm -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-5 border-t border-zinc-100">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Vraagrichting</label>
+            <div class="space-y-2">
+              <button type="button" onclick="setDirection('both')" id="dir-both" class="dir-btn w-full px-3.5 py-2.5 rounded-xl text-sm border transition text-left">
+                <div class="font-medium">Beide richtingen</div>
+                <div class="text-xs text-zinc-500 mt-0.5">Begrip en omschrijving door elkaar</div>
+              </button>
+              <button type="button" onclick="setDirection('desc2term')" id="dir-desc2term" class="dir-btn w-full px-3.5 py-2.5 rounded-xl text-sm border transition text-left">
+                <div class="font-medium">Omschrijving &rarr; Begrip / Symbool</div>
+                <div class="text-xs text-zinc-500 mt-0.5">Geef de juiste term, notatie of regel</div>
+              </button>
+              <button type="button" onclick="setDirection('term2desc')" id="dir-term2desc" class="dir-btn w-full px-3.5 py-2.5 rounded-xl text-sm border transition text-left">
+                <div class="font-medium">Begrip / Symbool &rarr; Betekenis</div>
+                <div class="text-xs text-zinc-500 mt-0.5">Leg uit wat het begrip of symbool inhoudt</div>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Oefenvorm</label>
+            <div class="space-y-2">
+              <button type="button" onclick="setMode('type')" id="mode-type" class="mode-btn w-full px-3.5 py-2.5 rounded-xl text-sm border transition text-left">
+                <div class="font-medium">Typen / Invullen</div>
+                <div class="text-xs text-zinc-500 mt-0.5">Typ zelf het begrip, symbool of de regel</div>
+              </button>
+              <button type="button" onclick="setMode('mc')" id="mode-mc" class="mode-btn w-full px-3.5 py-2.5 rounded-xl text-sm border transition text-left">
+                <div class="font-medium">Meerkeuze</div>
+                <div class="text-xs text-zinc-500 mt-0.5">Kies uit 4 opties (telt als eerste controle)</div>
+              </button>
+              <button type="button" onclick="setMode('flash')" id="mode-flash" class="mode-btn w-full px-3.5 py-2.5 rounded-xl text-sm border transition text-left">
+                <div class="font-medium">Flashcards</div>
+                <div class="text-xs text-zinc-500 mt-0.5">Draai om en beoordeel jezelf</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Startknoppen -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="startSession('smart')" class="flex-1 bg-zinc-900 hover:bg-zinc-800 text-white font-semibold py-3.5 px-6 rounded-xl transition flex items-center justify-center gap-2.5 text-sm sm:text-base">
+            <span>Slim trainen starten</span>
+            <span class="text-[11px] font-medium bg-white/15 text-zinc-200 px-2 py-0.5 rounded-md">Fout + Controle + Nieuw</span>
+          </button>
+          <button onclick="startSession('all')" class="sm:w-auto bg-white hover:bg-zinc-50 text-zinc-700 font-medium py-3.5 px-5 rounded-xl border border-zinc-200 transition text-sm">
+            Alles herhalen
+          </button>
+        </div>
+        <p id="start-error" class="hidden text-xs font-medium text-rose-600"></p>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: OEFENEN ==================== -->
+    <section id="view-practice" class="hidden max-w-2xl mx-auto space-y-5">
+
+      <!-- Geen actieve sessie melding -->
+      <div id="practice-empty" class="hidden bg-white border border-zinc-200/90 rounded-2xl p-10 text-center shadow-2xs space-y-4">
+        <div class="w-12 h-12 mx-auto rounded-xl bg-zinc-100 text-zinc-900 flex items-center justify-center text-base font-bold">
+          WI
+        </div>
+        <h2 class="text-lg font-semibold text-zinc-900">Geen actieve oefensessie</h2>
+        <p class="text-zinc-500 text-sm max-w-sm mx-auto">Kies op het dashboard welke onderdelen van Hoofdstuk 1 je wil inoefenen.</p>
+        <button onclick="switchView('dashboard')" class="bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-sm px-5 py-2.5 rounded-xl transition">
+          Naar Dashboard
+        </button>
+      </div>
+
+      <!-- Actieve sessie -->
+      <div id="practice-active" class="hidden space-y-4">
+        <!-- Sessiebalk -->
+        <div class="bg-white border border-zinc-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="flex items-center justify-between text-xs font-medium text-zinc-500 mb-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="session-badge" class="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-800 font-semibold shrink-0">Slim trainen</span>
+              <span id="session-cat-name" class="truncate"></span>
+            </div>
+            <div class="shrink-0 tabular-nums">
+              Nog <span id="session-remaining" class="text-zinc-900 font-semibold">0</span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+            <div id="session-progress-bar" class="h-full bg-zinc-900 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2.5 text-xs">
+            <div class="flex gap-4 font-medium tabular-nums">
+              <span class="text-emerald-600">Juist: <span id="session-correct">0</span></span>
+              <span class="text-rose-600">Fout: <span id="session-wrong">0</span></span>
+            </div>
+            <button onclick="stopSession()" class="text-zinc-400 hover:text-zinc-800 font-medium transition">
+              Stoppen
+            </button>
+          </div>
+        </div>
+
+        <!-- VRAAGKAART (TYPEN & MEERKEUZE) -->
+        <div id="card-standard" class="bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-8 shadow-2xs space-y-6">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span id="q-dir-label" class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-md">
+              Vraag
+            </span>
+            <div class="flex items-center gap-2">
+              <span id="q-status-pill" class="text-xs font-medium px-2.5 py-1 rounded-md"></span>
+              <button type="button" onclick="ignoreCurrentItem()" title="Dit item niet meer vragen in oefensessies" class="text-xs font-medium text-zinc-400 hover:text-zinc-700 px-2 py-1 rounded-md hover:bg-zinc-100 transition">
+                Niet meer vragen
+              </button>
+            </div>
+          </div>
+
+          <div class="text-center py-4">
+            <div id="q-prompt" class="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight leading-snug"></div>
+            <p id="q-subhint" class="text-xs text-zinc-400 mt-2"></p>
+          </div>
+
+          <!-- TYPE MODUS -->
+          <div id="area-type" class="space-y-3">
+            <div>
+              <input id="type-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                placeholder="Typ hier je antwoord..."
+                class="w-full px-4 py-3.5 text-base font-medium border border-zinc-300 rounded-xl focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 focus:outline-none transition" />
+            </div>
+
+            <!-- Wiskundesymbolen-knoppen -->
+            <div id="symbol-bar" class="flex flex-wrap items-center gap-1">
+              <span class="text-[11px] text-zinc-400 font-medium mr-1.5">Symbolen:</span>
+              <button type="button" onclick="insertSymbol('ℕ')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">ℕ</button>
+              <button type="button" onclick="insertSymbol('ℤ')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">ℤ</button>
+              <button type="button" onclick="insertSymbol('∈')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">∈</button>
+              <button type="button" onclick="insertSymbol('∉')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">∉</button>
+              <button type="button" onclick="insertSymbol('⊂')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">⊂</button>
+              <button type="button" onclick="insertSymbol('⊄')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">⊄</button>
+              <button type="button" onclick="insertSymbol('∩')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">∩</button>
+              <button type="button" onclick="insertSymbol('∪')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">∪</button>
+              <button type="button" onclick="insertSymbol('\\')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">\</button>
+              <button type="button" onclick="insertSymbol('∅')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">∅</button>
+              <button type="button" onclick="insertSymbol('≈')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">≈</button>
+              <button type="button" onclick="insertSymbol('≠')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">≠</button>
+              <button type="button" onclick="insertSymbol('°')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">°</button>
+              <button type="button" onclick="insertSymbol('[' )" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">[</button>
+              <button type="button" onclick="insertSymbol('|')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">|</button>
+              <button type="button" onclick="insertSymbol('α')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">α</button>
+              <button type="button" onclick="insertSymbol('⊥')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">⊥</button>
+              <button type="button" onclick="insertSymbol('⇒')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">⇒</button>
+              <button type="button" onclick="insertSymbol('√')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">√</button>
+              <button type="button" onclick="insertSymbol('·')" class="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-xs font-mono font-semibold text-zinc-700 transition">·</button>
+            </div>
+
+            <div class="flex gap-2.5 pt-1">
+              <button id="btn-check" onclick="checkTypedAnswer()" class="flex-1 bg-zinc-900 hover:bg-zinc-800 text-white font-medium py-3 rounded-xl transition text-sm">
+                Controleren (Enter)
+              </button>
+              <button id="btn-dontknow" onclick="revealDontKnow()" class="px-4 py-3 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-600 font-medium text-sm transition">
+                Weet ik niet
+              </button>
+            </div>
+          </div>
+
+          <!-- MEERKEUZE MODUS -->
+          <div id="area-mc" class="hidden grid grid-cols-1 gap-2">
+            <!-- 4 opties via JS -->
+          </div>
+
+          <!-- FEEDBACK BLOK -->
+          <div id="feedback-box" class="hidden rounded-xl p-4 sm:p-5 border animate-pop space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div id="feedback-title" class="font-semibold text-sm sm:text-base"></div>
+                <div id="feedback-detail" class="text-sm mt-1"></div>
+                <div id="feedback-example" class="text-xs mt-2.5 opacity-90 bg-white/80 rounded-lg px-3 py-2 border border-black/5"></div>
+              </div>
+              <div class="flex flex-col items-end gap-1.5 shrink-0">
+                <button id="btn-override" onclick="overrideAsCorrect()" class="hidden text-xs font-medium underline hover:opacity-80">
+                  Toch juist rekenen
+                </button>
+                <button type="button" onclick="ignoreCurrentItem()" class="text-xs font-medium text-zinc-500 hover:text-zinc-800 underline">
+                  Niet meer vragen
+                </button>
+              </div>
+            </div>
+            <div id="feedback-requeue-note" class="hidden text-xs font-medium text-rose-700 bg-rose-100/80 px-3 py-1.5 rounded-lg inline-block">
+              Dit item komt over een paar vragen opnieuw terug.
+            </div>
+            <button id="btn-next" onclick="nextQuestion()" class="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-medium py-2.5 rounded-xl transition text-sm">
+              Volgende vraag (Enter)
+            </button>
+          </div>
+        </div>
+
+        <!-- FLASHCARD MODUS -->
+        <div id="card-flash" class="hidden space-y-4">
+          <div onclick="flipFlashcard()" class="perspective cursor-pointer select-none">
+            <div id="flash-inner" class="grid w-full min-h-[270px] transition-transform duration-500 preserve-3d">
+              <!-- Voorkant -->
+              <div class="col-start-1 row-start-1 backface-hidden bg-white border border-zinc-200/90 rounded-2xl p-6 sm:p-8 shadow-2xs flex flex-col items-center justify-center text-center">
+                <span id="flash-front-label" class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-md mb-5">Vraag</span>
+                <div id="flash-front-text" class="text-xl sm:text-2xl font-bold text-zinc-900 max-w-lg leading-snug"></div>
+                <p class="text-xs text-zinc-400 mt-6">Klik op de kaart of druk op Spatie</p>
+              </div>
+              <!-- Achterkant -->
+              <div class="col-start-1 row-start-1 backface-hidden rotate-y-180 bg-zinc-900 text-white rounded-2xl p-6 sm:p-8 shadow-2xs flex flex-col items-center justify-center text-center">
+                <span id="flash-back-label" class="text-[11px] font-semibold uppercase tracking-wider text-zinc-300 bg-white/10 px-2.5 py-1 rounded-md mb-5">Antwoord</span>
+                <div id="flash-back-text" class="text-xl sm:text-2xl font-bold text-white max-w-lg leading-snug"></div>
+                <div id="flash-back-ex" class="text-xs text-zinc-300 mt-3 max-w-md"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="flash-actions" class="hidden space-y-2.5 animate-pop">
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="answerFlashcard(false)" class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-semibold py-3 rounded-xl transition text-sm">
+                Nog oefenen
+              </button>
+              <button onclick="answerFlashcard(true)" class="bg-zinc-900 hover:bg-zinc-800 text-white font-semibold py-3 rounded-xl transition text-sm">
+                Wist ik
+              </button>
+            </div>
+            <div class="text-center">
+              <button type="button" onclick="ignoreCurrentItem()" class="text-xs font-medium text-zinc-400 hover:text-zinc-700 underline transition">
+                Dit item niet meer vragen
+              </button>
+            </div>
+          </div>
+          <div id="flash-flip-hint" class="text-center space-y-2">
+            <button onclick="flipFlashcard()" class="bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-sm px-6 py-2.5 rounded-xl transition">
+              Kaart omdraaien
+            </button>
+            <div>
+              <button type="button" onclick="ignoreCurrentItem()" class="text-xs font-medium text-zinc-400 hover:text-zinc-700 underline transition">
+                Dit item niet meer vragen
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sessie voltooid scherm -->
+      <div id="practice-done" class="hidden bg-white border border-zinc-200/90 rounded-2xl p-8 text-center shadow-2xs space-y-5 animate-pop">
+        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-xl font-bold">
+          ✓
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-zinc-900">Sessie afgerond, Menno</h2>
+          <p class="text-zinc-500 text-sm mt-1">Alle vragen uit deze reeks zijn doorlopen.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto">
+          <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3">
+            <div class="text-xs font-medium text-emerald-700">Juist</div>
+            <div id="done-correct" class="text-2xl font-bold text-emerald-700 tabular-nums">0</div>
+          </div>
+          <div class="bg-rose-50/60 border border-rose-200/80 rounded-xl p-3">
+            <div class="text-xs font-medium text-rose-700">Fout</div>
+            <div id="done-wrong" class="text-2xl font-bold text-rose-700 tabular-nums">0</div>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row justify-center gap-2.5 pt-2">
+          <button onclick="switchView('dashboard')" class="bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-sm px-5 py-2.5 rounded-xl transition">
+            Terug naar Dashboard
+          </button>
+          <button id="done-wrong-btn" onclick="startSession('wrong-only')" class="hidden bg-rose-600 hover:bg-rose-700 text-white font-medium text-sm px-5 py-2.5 rounded-xl transition">
+            Foute items opnieuw oefenen
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 3: BEGRIPPEN & SAMENVATTING ==================== -->
+    <section id="view-list" class="hidden space-y-6">
+
+      <!-- Printtitel (enkel zichtbaar op papier/PDF) -->
+      <div class="hidden print-header border-b border-zinc-300 pb-3 mb-4">
+        <h1 class="text-xl font-bold text-zinc-900">Overzicht Examen Wiskunde — Menno (1e jaar)</h1>
+        <p class="text-xs text-zinc-500 mt-1">Hoofdstuk 1 &amp; 2: Getallen, verzamelingen, figuren, rechten en hoeken — Begrippen, symbolen en rekenregels</p>
+      </div>
+
+      <!-- Korte symbolen- en verzamelingensamenvatting -->
+      <div class="bg-white border border-zinc-200/90 rounded-2xl p-6 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded">Spiekkaart</span>
+            <h2 class="text-base font-semibold text-zinc-900 mt-1.5">Belangrijkste symbolen en verzamelingen (Hoofdstuk 1)</h2>
+          </div>
+          <button onclick="window.print()" class="no-print bg-zinc-900 hover:bg-zinc-800 text-white font-medium px-4 py-2 rounded-xl transition text-xs">
+            Afdrukken / PDF
+          </button>
+        </div>
+        <div class="overflow-x-auto border border-zinc-200/80 rounded-xl">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-zinc-50/80 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-200/80">
+              <tr>
+                <th class="p-3 font-semibold">Symbool / Notatie</th>
+                <th class="p-3 font-semibold">Betekenis</th>
+                <th class="p-3 font-semibold">Voorbeeld</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 text-zinc-700">
+              <tr>
+                <td class="p-3 font-mono font-semibold text-zinc-900">ℕ / ℕ₀</td>
+                <td class="p-3">Natuurlijke getallen / zonder 0</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">ℕ = {0, 1, 2, 3, ...} &nbsp;|&nbsp; ℕ₀ = {1, 2, 3, ...}</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-zinc-900">ℤ / ℤ₀ / ℤ⁺ / ℤ⁻</td>
+                <td class="p-3">Gehele getallen / zonder 0 / positief / negatief</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">ℤ = {..., -2, -1, 0, 1, 2, ...} &nbsp;|&nbsp; ℕ ⊂ ℤ</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-zinc-900">∈ en ∉</td>
+                <td class="p-3">is een element van / is geen element van</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">-3 ∈ ℤ &nbsp;|&nbsp; 4,1 ∉ ℕ</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-zinc-900">⊂ en ⊄</td>
+                <td class="p-3">is een deelverzameling van / geen deelverzameling van</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">{za, zo} ⊂ D &nbsp;|&nbsp; ℕ ⊂ ℤ</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-zinc-900">∅ of { }</td>
+                <td class="p-3">Lege verzameling (bevat geen enkel element)</td>
+                <td class="p-3 text-xs text-zinc-600">A ∩ B = ∅ als A en B geen gemeenschappelijke elementen hebben</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-zinc-900">A ∩ B / A ∪ B / A \ B</td>
+                <td class="p-3">Doorsnede (en) / Unie (of) / Verschil (wel in A, niet in B)</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">{0,2,4} ∩ {0,3,4} = {0,4} &nbsp;|&nbsp; {0,2,4} \ {0,3,4} = {2}</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono font-semibold text-zinc-900">≈</td>
+                <td class="p-3">Is ongeveer gelijk aan (bij afronden)</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">738,548 ≈ 738,55 (op 2 decimalen)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Spiekkaart Hoofdstuk 2 -->
+      <div class="bg-white border border-zinc-200/90 rounded-2xl p-6 shadow-2xs space-y-4">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded">Spiekkaart</span>
+          <h2 class="text-base font-semibold text-zinc-900 mt-1.5">Notaties en soorten hoeken (Hoofdstuk 2)</h2>
+        </div>
+        <div class="overflow-x-auto border border-zinc-200/80 rounded-xl">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-zinc-50/80 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-200/80">
+              <tr>
+                <th class="p-3 font-semibold">Begrip / Soort</th>
+                <th class="p-3 font-semibold">Notatie of grootte</th>
+                <th class="p-3 font-semibold">Kernkenmerk</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 text-zinc-700">
+              <tr>
+                <td class="p-3 font-semibold text-zinc-900">Rechte / Halfrechte / Lijnstuk</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">a of AB &nbsp;|&nbsp; [AB &nbsp;|&nbsp; [AB]</td>
+                <td class="p-3 text-xs text-zinc-600">Onbegrensd / 1 grenspunt / 2 grenspunten</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-zinc-900">Lengte &amp; midden</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">|AB| &nbsp;|&nbsp; |AM| = |MB|</td>
+                <td class="p-3 text-xs text-zinc-600">M ligt op [AB] op gelijke afstand van A en B</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-zinc-900">Nulhoek / Scherpe / Rechte hoek</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">0° &nbsp;|&nbsp; &lt; 90° &nbsp;|&nbsp; = 90°</td>
+                <td class="p-3 text-xs text-zinc-600">Scherpe hoek tussen 0° en 90°; rechte hoek staat loodrecht</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-zinc-900">Stompe / Gestrekte / Inspringende / Volle hoek</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">90°–180° &nbsp;|&nbsp; 180° &nbsp;|&nbsp; 180°–360° &nbsp;|&nbsp; 360°</td>
+                <td class="p-3 text-xs text-zinc-600">Gestrekte hoek = 2 rechte hoeken; volle hoek = 1 cirkelomwenteling</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-zinc-900">Bissectrice</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">Â₁ = Â₂</td>
+                <td class="p-3 text-xs text-zinc-600">Rechte die een hoek in twee gelijke hoeken verdeelt</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Spiekkaart Hoofdstuk 3, 4 & 5 -->
+      <div class="bg-white border border-zinc-200/90 rounded-2xl p-6 shadow-2xs space-y-4">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded">Spiekkaart</span>
+          <h2 class="text-base font-semibold text-zinc-900 mt-1.5">Bewerkingen, ligging van rechten &amp; statistiek (Hoofdstuk 3–5)</h2>
+        </div>
+        <div class="overflow-x-auto border border-zinc-200/80 rounded-xl">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-zinc-50/80 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-200/80">
+              <tr>
+                <th class="p-3 font-semibold">Onderwerp</th>
+                <th class="p-3 font-semibold">Notatie / Regel</th>
+                <th class="p-3 font-semibold">Kern</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 text-zinc-700">
+              <tr>
+                <td class="p-3 font-semibold text-zinc-900">Volgorde bewerkingen</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">Haakjes &rarr; Machten/√ &rarr; ·/: &rarr; +/-</td>
+                <td class="p-3 text-xs text-zinc-600">Van links naar rechts bij gelijke prioriteit</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-zinc-900">Eigenschappen in ℕ</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">a·(b+c) = a·b + a·c &nbsp;|&nbsp; a+0=a, a·1=a, a·0=0</td>
+                <td class="p-3 text-xs text-zinc-600">Commutatief &amp; associatief voor + en ·</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-zinc-900">Ligging van rechten</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">a // b &nbsp;|&nbsp; a ⊥ b &nbsp;|&nbsp; d(P, a) = |PQ|</td>
+                <td class="p-3 text-xs text-zinc-600">In ruimte ook kruisend en loodrecht kruisend</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-zinc-900">Centrum &amp; spreiding</td>
+                <td class="p-3 font-mono text-xs text-zinc-600">x̄, Med, Mod &nbsp;|&nbsp; R = max - min</td>
+                <td class="p-3 text-xs text-zinc-600">Gemiddelde, middelste waarde, vaakst voorkomend, bereik</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Zoek- en filterbalk begrippenlijst -->
+      <div class="bg-white border border-zinc-200/90 rounded-2xl p-6 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-zinc-900">Volledige begrippen- en regellijst</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Bekijk de status per item of schakel items uit via <strong>Niet meer vragen</strong>.</p>
+          </div>
+          <div class="text-xs font-medium text-zinc-500 tabular-nums">
+            Getoond: <span id="list-count" class="text-zinc-900 font-semibold">0</span> items
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 no-print">
+          <input id="list-search" type="text" oninput="renderItemList()" placeholder="Zoek op begrip, symbool of uitleg..."
+            class="px-3.5 py-2 rounded-xl border border-zinc-200 text-sm focus:border-zinc-900 focus:outline-none transition" />
+          <select id="list-cat-filter" onchange="renderItemList()" class="px-3.5 py-2 rounded-xl border border-zinc-200 text-sm bg-white focus:border-zinc-900 focus:outline-none transition">
+            <option value="all">Alle onderdelen</option>
+          </select>
+          <select id="list-status-filter" onchange="renderItemList()" class="px-3.5 py-2 rounded-xl border border-zinc-200 text-sm bg-white focus:border-zinc-900 focus:outline-none transition">
+            <option value="all">Alle statussen</option>
+            <option value="fout">Fout / Moeilijk</option>
+            <option value="controle">In controle (1x juist)</option>
+            <option value="gekend">Gekend (2x juist)</option>
+            <option value="nieuw">Nieuw</option>
+            <option value="overgeslagen">Niet meer vragen</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto border border-zinc-200/80 rounded-xl">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-zinc-50/80 border-b border-zinc-200/80 text-[11px] uppercase tracking-wider text-zinc-500">
+                <th class="py-3 px-4 font-semibold">Begrip / Regel / Symbool</th>
+                <th class="py-3 px-4 font-semibold">Uitleg & Voorbeeld</th>
+                <th class="py-3 px-4 font-semibold hidden md:table-cell">Onderdeel</th>
+                <th class="py-3 px-4 font-semibold text-center">J / F</th>
+                <th class="py-3 px-4 font-semibold text-center">Status</th>
+                <th class="py-3 px-4 font-semibold text-right no-print">Vragen?</th>
+              </tr>
+            </thead>
+            <tbody id="item-table-body" class="divide-y divide-zinc-100">
+              <!-- Dynamisch ingevuld door JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Eigen bevestigingsmodal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white border border-zinc-200 rounded-2xl max-w-sm w-full p-6 shadow-lg space-y-4 animate-pop">
+      <h3 class="text-base font-semibold text-zinc-900">Voortgang resetten?</h3>
+      <p id="reset-modal-text" class="text-sm text-zinc-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-medium text-sm transition">
+          Annuleren
+        </button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-medium text-sm transition">
+          Ja, resetten
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal voor voortgang overzetten -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white border border-zinc-200 rounded-2xl max-w-md w-full p-6 shadow-lg space-y-5 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-zinc-900">Voortgang overzetten</h3>
+        <button onclick="closeSyncModal()" class="text-zinc-400 hover:text-zinc-700 font-bold text-base px-2">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400">1. Kopieer code van dit toestel</label>
+        <div class="flex gap-2">
+          <input id="sync-export-input" type="text" readonly class="flex-1 px-3 py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-xs font-mono text-zinc-600 focus:outline-none" />
+          <button onclick="copySyncCode()" id="btn-copy-sync" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs transition shrink-0">
+            Kopiëren
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-3 border-t border-zinc-100">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400">2. Of plak code van een ander toestel</label>
+        <textarea id="sync-import-input" rows="3" placeholder="Plak hier de voortgangscode..." class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs font-mono focus:border-zinc-900 focus:outline-none"></textarea>
+        <p id="sync-feedback" class="hidden text-xs font-medium"></p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button onclick="closeSyncModal()" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-medium text-xs transition">
+            Sluiten
+          </button>
+          <button onclick="importSyncCode()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs transition">
+            Voortgang inladen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CATEGORIEËN & DATABANK — HOOFDSTUK 1: GETALLEN EN VERZAMELINGEN
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'h1_getallen', title: 'H1.1 — Getallen & talstelsels', subtitle: 'Natuurlijke, decimale en gehele getallen, positiestelsel, toestandsteken' },
+      { id: 'h1_verzamelingen', title: 'H1.2 — Verzamelingen & symbolen', subtitle: 'Element, deelverzameling, singleton, lege verzameling, doorsnede, unie, verschil' },
+      { id: 'h1_afronden_breuken', title: 'H1.3 — Afronden, breuken & procenten', subtitle: 'Afrondregels (≈), teller/noemer, decimale breuk, kansen en procenten' },
+      { id: 'h2_figuren_rechten', title: 'H2.1–2.2 — Figuren, rechten & ruimtefiguren', subtitle: 'Punt, rechte, halfrechte, lijnstuk, schaal, veelhoek, veelvlak, ribbe, top' },
+      { id: 'h2_hoeken', title: 'H2.3 — Hoeken & bissectrice', subtitle: 'Hoekpunt, benen, notaties, soorten hoeken en bissectrice' },
+      { id: 'h3_bewerkingen', title: 'H3 — Bewerkingen & eigenschappen in ℕ', subtitle: 'Ordenen, getallenas/ijk, 4 bewerkingen, commutatief/associatief/distributief, machten & wortels' },
+      { id: 'h4_ligging_rechten', title: 'H4 — Onderlinge ligging van rechten', subtitle: 'Evenwijdig (//), snijdend, kruisend, loodrecht (⊥), middelloodlijn, afstand d(P,a), ⇒' },
+      { id: 'h5_grafieken_data', title: 'H5 — Grafieken, diagrammen & data', subtitle: 'Variabelen, categorisch/numeriek, gemiddelde, mediaan, modus, variatiebreedte, assenstelsel' },
+    ];
+
+    const ITEMS = [
+      // --- H1.1: Getallen & talstelsels ---
+      {
+        id: 'h1_g_01',
+        cat: 'h1_getallen',
+        term: 'natuurlijke getallen',
+        desc: 'De getallen 0, 1, 2, 3, 4 ... waarmee we aantallen noteren (symbool ℕ)',
+        ex: '0, 1, 2, 3, 4 ... zijn natuurlijke getallen; 4,1 en -3 zijn dat niet.'
+      },
+      {
+        id: 'h1_g_02',
+        cat: 'h1_getallen',
+        term: 'decimaal getal / kommagetal',
+        desc: 'Een getal met een decimaalteken (komma), bestaande uit een geheel deel en decimalen',
+        ex: '520,079 heeft 520 als geheel deel en 3 decimalen.'
+      },
+      {
+        id: 'h1_g_03',
+        cat: 'h1_getallen',
+        term: 'geheel deel',
+        desc: 'Het deel van een decimaal getal dat vóór de komma staat',
+        ex: 'In 520,079 is 520 het geheel deel.'
+      },
+      {
+        id: 'h1_g_04',
+        cat: 'h1_getallen',
+        term: 'decimalen',
+        desc: 'De cijfers na de komma in een decimaal getal',
+        ex: '520,079 heeft 3 decimalen (0, 7 en 9).'
+      },
+      {
+        id: 'h1_g_05',
+        cat: 'h1_getallen',
+        term: 'talstelsel',
+        desc: 'Een wiskundig systeem om getallen voor te stellen',
+        ex: 'Het tientallig stelsel en het Romeins talstelsel zijn voorbeelden van talstelsels.'
+      },
+      {
+        id: 'h1_g_06',
+        cat: 'h1_getallen',
+        term: 'tientallig stelsel / decimaal stelsel',
+        desc: 'Ons talstelsel met grondtal 10 en de cijfers 0 tot en met 9',
+        ex: '329 = 3 × 100 + 2 × 10 + 9 × 1.'
+      },
+      {
+        id: 'h1_g_07',
+        cat: 'h1_getallen',
+        term: 'grondtal',
+        desc: 'Het basisgetal van een talstelsel; in ons decimaal stelsel is dat 10',
+        ex: 'Elke positie naar links is 10 keer groter dan de vorige.'
+      },
+      {
+        id: 'h1_g_08',
+        cat: 'h1_getallen',
+        term: 'positiestelsel',
+        desc: 'Een talstelsel waarin de waarde van een cijfer afhangt van zijn plaats in het getal',
+        ex: 'In 329 is het cijfer 3 gelijk aan 300, maar in 932 is het cijfer 3 gelijk aan 30.'
+      },
+      {
+        id: 'h1_g_09',
+        cat: 'h1_getallen',
+        term: 'Romeins talstelsel',
+        desc: 'Een talstelsel met symbolen (zoals I, V, X) dat geen positiestelsel is',
+        ex: 'In III heeft elk symbool I dezelfde waarde 1 (1 + 1 + 1 = 3).'
+      },
+      {
+        id: 'h1_g_10',
+        cat: 'h1_getallen',
+        term: 'negatieve getallen',
+        desc: 'Getallen met een minteken, kleiner dan nul',
+        ex: '-575 (voor Christus), -5 m onder de zeespiegel, -15,3.'
+      },
+      {
+        id: 'h1_g_11',
+        cat: 'h1_getallen',
+        term: 'positieve getallen',
+        desc: 'Getallen groter dan nul (zonder minteken, eventueel met een plusteken)',
+        ex: '+4 = 4 en +23,45 = 23,45.'
+      },
+      {
+        id: 'h1_g_12',
+        cat: 'h1_getallen',
+        term: 'toestandsteken',
+        desc: 'Het plusteken (+) of minteken (-) vóór een getal dat aangeeft of het groter of kleiner dan nul is',
+        ex: 'In -5 is het minteken het toestandsteken.'
+      },
+      {
+        id: 'h1_g_13',
+        cat: 'h1_getallen',
+        term: 'gehele getallen',
+        desc: 'De getallen ..., -3, -2, -1, 0, 1, 2, 3, ... (symbool ℤ)',
+        ex: '0 is het enige gehele getal dat zowel positief als negatief is.'
+      },
+      {
+        id: 'h1_g_14',
+        cat: 'h1_getallen',
+        term: 'strikt positieve gehele getallen',
+        desc: 'De gehele getallen groter dan 0, dus 1, 2, 3, 4 ... (symbool ℤ₀⁺ of ℕ₀)',
+        ex: '0 hoort niet bij de strikt positieve gehele getallen.'
+      },
+      {
+        id: 'h1_g_15',
+        cat: 'h1_getallen',
+        term: 'strikt negatieve gehele getallen',
+        desc: 'De gehele getallen kleiner dan 0, dus -1, -2, -3, -4 ... (symbool ℤ₀⁻)',
+        ex: '0 hoort niet bij de strikt negatieve gehele getallen.'
+      },
+      {
+        id: 'h1_g_16',
+        cat: 'h1_getallen',
+        term: '0 (nul)',
+        desc: 'Het enige gehele getal dat zowel positief als negatief is',
+        ex: 'ℤ⁻ ∩ ℤ⁺ = {0}.'
+      },
+
+      // --- H1.2: Verzamelingen & symbolen ---
+      {
+        id: 'h1_v_01',
+        cat: 'h1_verzamelingen',
+        term: 'verzameling',
+        desc: 'Een groepering van objecten met een gemeenschappelijk kenmerk',
+        ex: 'A = {0, 1, 2, 3, 4, 5} is de verzameling van de natuurlijke getallen kleiner dan 6.'
+      },
+      {
+        id: 'h1_v_02',
+        cat: 'h1_verzamelingen',
+        term: 'elementen (van een verzameling)',
+        desc: 'De objecten of getallen die tot een verzameling behoren',
+        ex: 'In A = {0, 1, 2} zijn 0, 1 en 2 de elementen van A.'
+      },
+      {
+        id: 'h1_v_03',
+        cat: 'h1_verzamelingen',
+        term: '∈',
+        desc: 'Is een element van / behoort tot',
+        ex: '-3 ∈ ℤ (min drie is een element van de gehele getallen).'
+      },
+      {
+        id: 'h1_v_04',
+        cat: 'h1_verzamelingen',
+        term: '∉',
+        desc: 'Is geen element van / behoort niet tot',
+        ex: '4,1 ∉ ℕ (4,1 is geen natuurlijk getal).'
+      },
+      {
+        id: 'h1_v_05',
+        cat: 'h1_verzamelingen',
+        term: 'oneindige verzameling',
+        desc: 'Een verzameling die oneindig veel elementen bevat (notatie met drie puntjes ...)',
+        ex: 'B = {12, 21, 112, 121, 122, ...}.'
+      },
+      {
+        id: 'h1_v_06',
+        cat: 'h1_verzamelingen',
+        term: 'singleton',
+        desc: 'Een verzameling die slechts één enkel element bevat',
+        ex: 'ℤ⁻ ∩ ℤ⁺ = {0} is een singleton.'
+      },
+      {
+        id: 'h1_v_07',
+        cat: 'h1_verzamelingen',
+        term: 'lege verzameling',
+        desc: 'Een verzameling die geen enkel element bevat, genoteerd als {} of ∅',
+        ex: 'De verzameling van natuurlijke getallen kleiner dan 0 is ∅.'
+      },
+      {
+        id: 'h1_v_08',
+        cat: 'h1_verzamelingen',
+        term: 'ℕ',
+        desc: 'De verzameling van de natuurlijke getallen: {0, 1, 2, 3, 4, ...}',
+        ex: 'ℕ = ℤ⁺.'
+      },
+      {
+        id: 'h1_v_09',
+        cat: 'h1_verzamelingen',
+        term: 'ℤ',
+        desc: 'De verzameling van de gehele getallen: {..., -3, -2, -1, 0, 1, 2, 3, ...}',
+        ex: 'Elk natuurlijk getal is ook een geheel getal: ℕ ⊂ ℤ.'
+      },
+      {
+        id: 'h1_v_10',
+        cat: 'h1_verzamelingen',
+        term: 'deelverzameling (⊂)',
+        desc: 'A ⊂ B betekent dat alle elementen van verzameling A ook tot verzameling B behoren',
+        ex: 'W = {za, zo} is een deelverzameling van D (alle dagen van de week): W ⊂ D.'
+      },
+      {
+        id: 'h1_v_11',
+        cat: 'h1_verzamelingen',
+        term: 'geen deelverzameling (⊄)',
+        desc: 'A ⊄ B betekent dat er minstens één element van A is dat niet tot B behoort',
+        ex: 'E ⊄ O als niet elke dag met een e ook een o heeft.'
+      },
+      {
+        id: 'h1_v_12',
+        cat: 'h1_verzamelingen',
+        term: 'doorsnede (A ∩ B)',
+        desc: 'De verzameling van de gemeenschappelijke elementen van A en B (tot A én tot B)',
+        ex: 'Als A = {0, 2, 4, 6, 8} en B = {0, 3, 6, 9}, dan is A ∩ B = {0, 6}.'
+      },
+      {
+        id: 'h1_v_13',
+        cat: 'h1_verzamelingen',
+        term: 'unie (A ∪ B)',
+        desc: 'De verzameling van alle elementen die tot A of tot B behoren (samen)',
+        ex: 'Als A = {0, 2, 4, 6, 8} en B = {0, 3, 6, 9}, dan is A ∪ B = {0, 2, 3, 4, 6, 8, 9}.'
+      },
+      {
+        id: 'h1_v_14',
+        cat: 'h1_verzamelingen',
+        term: 'verschil (A \\ B)',
+        desc: 'De verzameling van de elementen die tot A behoren, maar niet tot B',
+        ex: 'Als A = {0, 2, 4, 6, 8} en B = {0, 3, 6, 9}, dan is A \\ B = {2, 4, 8}.'
+      },
+      {
+        id: 'h1_v_15',
+        cat: 'h1_verzamelingen',
+        term: 'ℕ₀',
+        desc: 'ℕ \\ {0}: de verzameling van de natuurlijke getallen zonder 0 ({1, 2, 3, ...})',
+        ex: '0 ∉ ℕ₀.'
+      },
+      {
+        id: 'h1_v_16',
+        cat: 'h1_verzamelingen',
+        term: 'ℤ₀',
+        desc: 'ℤ \\ {0}: de verzameling van de gehele getallen zonder 0',
+        ex: 'ℤ₀ = {..., -2, -1, 1, 2, ...}.'
+      },
+
+      // --- H1.3: Afronden, breuken & procenten ---
+      {
+        id: 'h1_a_01',
+        cat: 'h1_afronden_breuken',
+        term: '≈',
+        desc: 'Is ongeveer gelijk aan (symbool dat we gebruiken bij het afronden van getallen)',
+        ex: '712,3 ≈ 712 en 712,5 ≈ 713.'
+      },
+      {
+        id: 'h1_a_02',
+        cat: 'h1_afronden_breuken',
+        term: 'afronden naar beneden',
+        desc: 'Als het eerstvolgende cijfer 0, 1, 2, 3 of 4 is: we behouden het gevraagde cijfer',
+        ex: '25,34 afgerond op een tiende wordt 25,3 (want de volgende decimaal is 4).'
+      },
+      {
+        id: 'h1_a_03',
+        cat: 'h1_afronden_breuken',
+        term: 'afronden naar boven',
+        desc: 'Als het eerstvolgende cijfer 5, 6, 7, 8 of 9 is: we vermeerderen het gevraagde cijfer met 1',
+        ex: '738,548 afgerond op twee decimalen wordt 738,55 (want het derde cijfer is 8).'
+      },
+      {
+        id: 'h1_a_04',
+        cat: 'h1_afronden_breuken',
+        term: 'zinvol afronden',
+        desc: 'Afronden volgens wat in de concrete situatie mogelijk of logisch is',
+        ex: 'Met € 1 kan je voor € 0,40 per flesje maar 2 flesjes kopen (1 : 0,40 = 2,5 ≈ 2).'
+      },
+      {
+        id: 'h1_a_05',
+        cat: 'h1_afronden_breuken',
+        term: 'noemer',
+        desc: 'Het getal onder de breukstreep; geeft het totaal aantal gelijke delen weer (nooit 0)',
+        ex: 'In de breuk 2/9 is 9 de noemer. Delen door 0 heeft geen zin.'
+      },
+      {
+        id: 'h1_a_06',
+        cat: 'h1_afronden_breuken',
+        term: 'teller',
+        desc: 'Het getal boven de breukstreep; geeft het aantal gelijke delen weer dat we nemen',
+        ex: 'In de breuk 2/9 is 2 de teller.'
+      },
+      {
+        id: 'h1_a_07',
+        cat: 'h1_afronden_breuken',
+        term: 'breuk omzetten naar decimaal getal',
+        desc: 'Deel de teller door de noemer',
+        ex: '9/4 = 9 : 4 = 2,25 en 1/10 = 0,1.'
+      },
+      {
+        id: 'h1_a_08',
+        cat: 'h1_afronden_breuken',
+        term: 'procent (%)',
+        desc: 'Betekent "per honderd"; te schrijven als een breuk op 100 of als een decimaal getal',
+        ex: '21% = 21/100 = 0,21 en 84% = 84/100 = 0,84.'
+      },
+      {
+        id: 'h1_a_09',
+        cat: 'h1_afronden_breuken',
+        term: 'decimale breuk',
+        desc: 'Een breuk met als noemer 10, 100, 1000 ...',
+        ex: '21/100 en 84/100 zijn decimale breuken.'
+      },
+      {
+        id: 'h1_a_10',
+        cat: 'h1_afronden_breuken',
+        term: 'kans noteren met een breuk',
+        desc: 'Aantal gunstige uitkomsten (teller) gedeeld door totaal aantal mogelijke uitkomsten (noemer)',
+        ex: 'Kans op een aas uit 52 kaarten: 4/52 = 1/13.'
+      }
+   ,
+      // --- H2.1–2.2: Figuren, rechten & ruimtefiguren ---
+      {
+        id: 'h2_f_01',
+        cat: 'h2_figuren_rechten',
+        term: 'vlakke figuur / tweedimensionale figuur',
+        desc: 'Een figuur op een plat oppervlak (zoals een cirkel, driehoek, vierhoek of vijfhoek)',
+        ex: 'We bestuderen vlakke figuren in de vlakke meetkunde.'
+      },
+      {
+        id: 'h2_f_02',
+        cat: 'h2_figuren_rechten',
+        term: 'ruimtefiguur / driedimensionale figuur',
+        desc: 'Een driedimensionale figuur uit de ruimte (zoals kubus, balk, cilinder, bol, kegel, piramide en prisma)',
+        ex: 'We bestuderen ruimtefiguren in de ruimtemeetkunde.'
+      },
+      {
+        id: 'h2_f_03',
+        cat: 'h2_figuren_rechten',
+        term: 'punt',
+        desc: 'Een plaats in de ruimte of op een vlak, aangeduid met een hoofdletter',
+        ex: 'Punt A, B of P.'
+      },
+      {
+        id: 'h2_f_04',
+        cat: 'h2_figuren_rechten',
+        term: 'rechte',
+        desc: 'Een onbegrensde rechte lijn, genoteerd met een kleine letter (a) of twee punten (AB)',
+        ex: 'a = AB (een rechte is een verzameling van punten).'
+      },
+      {
+        id: 'h2_f_05',
+        cat: 'h2_figuren_rechten',
+        term: 'collineaire punten',
+        desc: 'Punten die op dezelfde rechte liggen',
+        ex: 'De punten P, Q, R en S zijn collineair omdat ze op dezelfde rechte a liggen.'
+      },
+      {
+        id: 'h2_f_06',
+        cat: 'h2_figuren_rechten',
+        term: 'halfrechte',
+        desc: 'Een deel van een rechte dat aan één kant begrensd is door een grenspunt (notatie [AB)',
+        ex: '[AB is de halfrechte met grenspunt A die door B gaat; de rechte AB is de drager.'
+      },
+      {
+        id: 'h2_f_07',
+        cat: 'h2_figuren_rechten',
+        term: 'lijnstuk',
+        desc: 'Een deel van een rechte dat aan twee kanten begrensd is door twee grenspunten (notatie [AB])',
+        ex: '[KL] is het lijnstuk met grenspunten K en L; [BC] ⊂ b.'
+      },
+      {
+        id: 'h2_f_08',
+        cat: 'h2_figuren_rechten',
+        term: 'drager',
+        desc: 'De rechte waarop een halfrechte of een lijnstuk ligt',
+        ex: 'De rechte EF is de drager van de halfrechte [EF.'
+      },
+      {
+        id: 'h2_f_09',
+        cat: 'h2_figuren_rechten',
+        term: 'lengte van een lijnstuk / afstand (|AB|)',
+        desc: 'Notatie |AB|: de lengte van het lijnstuk [AB] of de afstand tussen punt A en punt B',
+        ex: '|PQ| = 4 cm.'
+      },
+      {
+        id: 'h2_f_10',
+        cat: 'h2_figuren_rechten',
+        term: 'midden van een lijnstuk',
+        desc: 'Het punt M op [AB] dat even ver van A als van B ligt (|AM| = |MB|)',
+        ex: 'A, M en B zijn collineair en |AM| = |MB|.'
+      },
+      {
+        id: 'h2_f_11',
+        cat: 'h2_figuren_rechten',
+        term: 'schaal',
+        desc: 'De verhouding tussen de afmeting op een model/tekening en de werkelijkheid (bijv. 1:25 of 1/20)',
+        ex: 'Op schaal 1:25 is een model 25 keer kleiner dan in werkelijkheid (13 m model → 325 m werkelijkheid).'
+      },
+      {
+        id: 'h2_f_12',
+        cat: 'h2_figuren_rechten',
+        term: 'veelhoek',
+        desc: 'Een vlakke figuur die alleen door lijnstukken (de zijden) begrensd is en benoemd wordt volgens opeenvolgende hoekpunten',
+        ex: 'Vierhoek ABCD of vijfhoek PQRST.'
+      },
+      {
+        id: 'h2_f_13',
+        cat: 'h2_figuren_rechten',
+        term: 'zijde (van een veelhoek)',
+        desc: 'Een lijnstuk dat een veelhoek begrenst (of de lengte van dat lijnstuk)',
+        ex: 'In vierhoek ABCD is [AB] een zijde.'
+      },
+      {
+        id: 'h2_f_14',
+        cat: 'h2_figuren_rechten',
+        term: 'diagonaal',
+        desc: 'Een lijnstuk dat twee niet-opeenvolgende hoekpunten van een veelhoek verbindt',
+        ex: 'In vierhoek ABCD is [AC] een diagonaal; in vijfhoek PQRST is [PS] een diagonaal.'
+      },
+      {
+        id: 'h2_f_15',
+        cat: 'h2_figuren_rechten',
+        term: 'veelvlak',
+        desc: 'Een ruimtefiguur die alleen begrensd wordt door vlakke figuren (zoals kubus, balk, prisma en piramide)',
+        ex: 'Een kubus en een piramide zijn veelvlakken; een bol, cilinder en kegel zijn geen veelvlakken.'
+      },
+      {
+        id: 'h2_f_16',
+        cat: 'h2_figuren_rechten',
+        term: 'ribbe',
+        desc: 'Een zijde van een zijvlak van een veelvlak (of de lengte ervan; onzichtbare ribben staan vaak in stippellijn)',
+        ex: 'Een kubus met ribbe 2 cm.'
+      },
+      {
+        id: 'h2_f_17',
+        cat: 'h2_figuren_rechten',
+        term: 'grondvlak en bovenvlak',
+        desc: 'Grondvlak is het vlak waarop een figuur rust; bovenvlak ligt ertegenover (bij een kubus, balk of prisma)',
+        ex: 'Bij een piramide is er een grondvlak maar geen bovenvlak.'
+      },
+      {
+        id: 'h2_f_18',
+        cat: 'h2_figuren_rechten',
+        term: 'top (van een piramide of kegel)',
+        desc: 'Het hoekpunt tegenover het grondvlak bij een piramide (of het punt bovenaan bij een kegel)',
+        ex: 'De opstaande zijvlakken van een piramide komen samen in de top.'
+      },
+
+      // --- H2.3: Hoeken & bissectrice ---
+      {
+        id: 'h2_h_01',
+        cat: 'h2_hoeken',
+        term: 'hoek',
+        desc: 'Bepaald door twee halfrechten met eenzelfde beginpunt (notatie BÂC, CÂB, Â of een Griekse letter zoals α)',
+        ex: 'Meeteenheid voor hoekgrootte is de graad (°), gemeten met een gradenboog op de geodriehoek.'
+      },
+      {
+        id: 'h2_h_02',
+        cat: 'h2_hoeken',
+        term: 'hoekpunt (van een hoek)',
+        desc: 'Het gemeenschappelijke beginpunt van de twee halfrechten die een hoek vormen',
+        ex: 'Bij hoek BÂC is A het hoekpunt (staat in het midden van de notatie).'
+      },
+      {
+        id: 'h2_h_03',
+        cat: 'h2_hoeken',
+        term: 'benen (van een hoek)',
+        desc: 'De twee halfrechten die een hoek bepalen',
+        ex: 'Bij hoek BÂC zijn [AB en [AC de benen van de hoek.'
+      },
+      {
+        id: 'h2_h_04',
+        cat: 'h2_hoeken',
+        term: 'nulhoek',
+        desc: 'Een hoek van 0° waarbij de benen samenvallen',
+        ex: 'Â = 0°.'
+      },
+      {
+        id: 'h2_h_05',
+        cat: 'h2_hoeken',
+        term: 'scherpe hoek',
+        desc: 'Een hoek groter dan 0° en kleiner dan 90°',
+        ex: '0° < Â < 90° (bijvoorbeeld een hoek van 43°).'
+      },
+      {
+        id: 'h2_h_06',
+        cat: 'h2_hoeken',
+        term: 'rechte hoek',
+        desc: 'Een hoek van 90° waarvan de benen loodrecht op elkaar staan (aangeduid met een haaks teken)',
+        ex: 'Â = 90°.'
+      },
+      {
+        id: 'h2_h_07',
+        cat: 'h2_hoeken',
+        term: 'stompe hoek',
+        desc: 'Een hoek groter dan 90° en kleiner dan 180°',
+        ex: '90° < Â < 180° (bijvoorbeeld 108° of 120°).'
+      },
+      {
+        id: 'h2_h_08',
+        cat: 'h2_hoeken',
+        term: 'gestrekte hoek',
+        desc: 'Een hoek van 180° waarvan de benen in elkaars verlengde liggen',
+        ex: 'Â = 180°.'
+      },
+      {
+        id: 'h2_h_09',
+        cat: 'h2_hoeken',
+        term: 'inspringende hoek',
+        desc: 'Een hoek groter dan 180° en kleiner dan 360°',
+        ex: '180° < Â < 360°.'
+      },
+      {
+        id: 'h2_h_10',
+        cat: 'h2_hoeken',
+        term: 'volle hoek',
+        desc: 'Een hoek van 360° (één volledige omwenteling) waarbij de benen samenvallen',
+        ex: 'Â = 360° (1 graad = 1/360 van een volledige omwenteling).'
+      },
+      {
+        id: 'h2_h_11',
+        cat: 'h2_hoeken',
+        term: 'bissectrice (deellijn)',
+        desc: 'De rechte die een hoek in twee even grote hoeken verdeelt',
+        ex: 'Als AD de bissectrice is van BÂC, dan is BÂD = DÂC (bijv. beide 70°).'
+      }
+   ,
+      // --- H3: Bewerkingen met positieve getallen ---
+      {
+        id: 'h3_b_01',
+        cat: 'h3_bewerkingen',
+        term: 'ordenen van positieve getallen (<, >, ≤, ≥, ≠)',
+        desc: 'Eerst vergelijken op het aantal gehelen; bij gelijke gehelen vergelijken op de eerste verschillende decimaal',
+        ex: '519,08 < 520,04 (519 < 520) en 34,296 > 34,289 (9 > 8).'
+      },
+      {
+        id: 'h3_b_02',
+        cat: 'h3_bewerkingen',
+        term: 'getallenas / getallenlijn & ijk',
+        desc: 'Een rechte waarop getallen van links naar rechts toenemen, bepaald door twee getallen (meestal 0 en 1) die de ijk vormen',
+        ex: 'De afstand tussen 0 en 1 (de ijk) bepaalt de plaats van alle andere getallen.'
+      },
+      {
+        id: 'h3_b_03',
+        cat: 'h3_bewerkingen',
+        term: 'optelling (termen en som)',
+        desc: 'Bij a + b = c zijn a en b de termen en c de som',
+        ex: '90,8 + 9,2 = 100 (termen: 90,8 en 9,2; som: 100).'
+      },
+      {
+        id: 'h3_b_04',
+        cat: 'h3_bewerkingen',
+        term: 'aftrekking (aftrektal, aftrekker en verschil)',
+        desc: 'Bij a - b = c is a het aftrektal, b de aftrekker en c het verschil',
+        ex: '100 - 90,8 = 9,2 (aftrektal: 100, aftrekker: 90,8, verschil: 9,2).'
+      },
+      {
+        id: 'h3_b_05',
+        cat: 'h3_bewerkingen',
+        term: 'vermenigvuldiging (factoren en product)',
+        desc: 'Bij a · b = c zijn a en b de factoren en c het product (meestal met een punt · genoteerd)',
+        ex: '15 · 1,5 = 22,5 (factoren: 15 en 1,5; product: 22,5).'
+      },
+      {
+        id: 'h3_b_06',
+        cat: 'h3_bewerkingen',
+        term: 'deling (deeltal, deler en quotiënt)',
+        desc: 'Bij a : b = c is a het deeltal, b de deler en c het quotiënt (delen door 0 bestaat niet)',
+        ex: '22,5 : 1,5 = 15 (deeltal: 22,5, deler: 1,5, quotiënt: 15).'
+      },
+      {
+        id: 'h3_b_07',
+        cat: 'h3_bewerkingen',
+        term: 'terugrekenen',
+        desc: 'Een ontbrekend getal in een bewerking vinden met de omgekeerde bewerking (+ ↔ - en · ↔ :)',
+        ex: '... + 18 = 49 → 49 - 18 = 31; ... · 7 = 98 → 98 : 7 = 14.'
+      },
+      {
+        id: 'h3_b_08',
+        cat: 'h3_bewerkingen',
+        term: 'commutativiteit in ℕ',
+        desc: 'De volgorde van de getallen mag verwisseld worden bij + en · (a + b = b + a en a · b = b · a), niet bij - en :',
+        ex: '12 + 5 = 5 + 12 en 17 · 89 = 89 · 17; maar 9 - 1 ≠ 1 - 9.'
+      },
+      {
+        id: 'h3_b_09',
+        cat: 'h3_bewerkingen',
+        term: 'associativiteit in ℕ',
+        desc: 'Bij drie of meer getallen in een som of product mag je haakjes verplaatsen of weglaten: (a + b) + c = a + (b + c) en (a · b) · c = a · (b · c)',
+        ex: '(2 + 5) + 4 = 2 + (5 + 4); niet geldig voor - en :.'
+      },
+      {
+        id: 'h3_b_10',
+        cat: 'h3_bewerkingen',
+        term: 'distributiviteit in ℕ',
+        desc: 'Vermenigvuldigen verdeelt over optellen en aftrekken: a · (b + c) = a · b + a · c en a · (b - c) = a · b - a · c',
+        ex: '75 · (2 + 11) = 75 · 2 + 75 · 11; (10 - 2) · 53 = 10 · 53 - 2 · 53.'
+      },
+      {
+        id: 'h3_b_11',
+        cat: 'h3_bewerkingen',
+        term: 'neutraal element en opslorpend element',
+        desc: '0 is neutraal voor + (a + 0 = a), 1 is neutraal voor · (a · 1 = a), en 0 is opslorpend voor · (a · 0 = 0)',
+        ex: '45 + 0 = 45, 93 · 1 = 93 en 19 · 0 = 0.'
+      },
+      {
+        id: 'h3_b_12',
+        cat: 'h3_bewerkingen',
+        term: 'kwadraat en macht (grondtal en exponent)',
+        desc: 'Een macht aⁿ is een product van n gelijke factoren met grondtal a en exponent n; kwadraat is de 2e macht (a²)',
+        ex: '7³ = 7 · 7 · 7 = 343 (grondtal 7, exponent 3); kwadraat van 5 is 5² = 25.'
+      },
+      {
+        id: 'h3_b_13',
+        cat: 'h3_bewerkingen',
+        term: 'vierkantswortel (√)',
+        desc: 'De vierkantswortel van een getal is het positieve getal waarvan het kwadraat gelijk is aan dat getal',
+        ex: '√64 = 8 want 8² = 64; √81 = 9 want 9² = 81.'
+      },
+      {
+        id: 'h3_b_14',
+        cat: 'h3_bewerkingen',
+        term: 'volgorde van de bewerkingen (HAKVOP)',
+        desc: '1) Haakjes (en onder wortelteken), 2) Machten en vierkantswortels, 3) Vermenigvuldigen en delen (links → rechts), 4) Optellen en aftrekken (links → rechts)',
+        ex: '28 : (6 - 4)² - √25 + 5 · 2³ = 28 : 4 - 5 + 40 = 7 - 5 + 40 = 42.'
+      },
+
+      // --- H4: Onderlinge ligging van rechten ---
+      {
+        id: 'h4_l_01',
+        cat: 'h4_ligging_rechten',
+        term: 'evenwijdige rechten (//)',
+        desc: 'Rechten in hetzelfde vlak die geen enkel punt gemeenschappelijk hebben (a // b en a ∩ b = ∅)',
+        ex: 'In een parallellogram zijn overstaande zijden evenwijdig: AB // DC en AD // BC.'
+      },
+      {
+        id: 'h4_l_02',
+        cat: 'h4_ligging_rechten',
+        term: 'snijdende rechten en snijpunt',
+        desc: 'Rechten die elkaar in juist één punt snijden (a ∩ b = {S}); S is het snijpunt',
+        ex: 'In de ruimte snijden twee rechten elkaar enkel als ze in hetzelfde vlak liggen en 1 punt delen.'
+      },
+      {
+        id: 'h4_l_03',
+        cat: 'h4_ligging_rechten',
+        term: 'kruisende rechten',
+        desc: 'Rechten in de ruimte die geen enkel punt gemeenschappelijk hebben en niet evenwijdig zijn',
+        ex: 'In een kubus kruisen de rechten g en c elkaar.'
+      },
+      {
+        id: 'h4_l_04',
+        cat: 'h4_ligging_rechten',
+        term: 'loodrechte rechten (⊥), loodlijn en voetpunt',
+        desc: 'Rechten die een rechte hoek (90°) vormen; het snijpunt van de loodlijn met de rechte is het voetpunt',
+        ex: 'In de ruimte heb je loodrecht snijdende en loodrecht kruisende rechten.'
+      },
+      {
+        id: 'h4_l_05',
+        cat: 'h4_ligging_rechten',
+        term: 'middelloodlijn van een lijnstuk',
+        desc: 'De rechte door het midden van een lijnstuk die loodrecht op dat lijnstuk staat',
+        ex: 'm is de middelloodlijn van [AB] als |AM| = |MB| en m ⊥ AB.'
+      },
+      {
+        id: 'h4_l_06',
+        cat: 'h4_ligging_rechten',
+        term: 'afstand van een punt tot een rechte (d(P, a))',
+        desc: 'De afstand van punt P tot het voetpunt Q van de loodlijn uit P op de rechte a: d(P, a) = |PQ|',
+        ex: 'Als |PQ| = 3 cm loodrecht op a, dan is d(P, a) = 3 cm.'
+      },
+      {
+        id: 'h4_l_07',
+        cat: 'h4_ligging_rechten',
+        term: 'symbool ⇒ ("als ..., dan ...")',
+        desc: 'Geeft een eigenschap weer: als de voorwaarden links van ⇒ kloppen, geldt het besluit rechts ervan',
+        ex: 'a // c en b // c ⇒ a // b; a ⊥ c en b ⊥ c ⇒ a // b; c ⊥ a en a // b ⇒ c ⊥ b.'
+      },
+
+      // --- H5: Grafieken, diagrammen & data ---
+      {
+        id: 'h5_d_01',
+        cat: 'h5_grafieken_data',
+        term: 'variabele en data',
+        desc: 'Een variabele is een kenmerk waarover gegevens worden verzameld; alle waargenomen waarden samen zijn de data',
+        ex: 'Bij vliegtuigen zijn naam, fabrikant, status, lengte en aantal stuks variabelen.'
+      },
+      {
+        id: 'h5_d_02',
+        cat: 'h5_grafieken_data',
+        term: 'numerieke data',
+        desc: 'Gegevens uit een meting of telling waarmee je zinvol kan rekenen',
+        ex: 'Lengte in meter (54,08 m) of aantal stuks (821).'
+      },
+      {
+        id: 'h5_d_03',
+        cat: 'h5_grafieken_data',
+        term: 'categorische data',
+        desc: 'Gegevens die je kan indelen in groepen of categorieën',
+        ex: 'Vervoermiddel (fiets, te voet, auto, bus, trein) of status.'
+      },
+      {
+        id: 'h5_d_04',
+        cat: 'h5_grafieken_data',
+        term: 'gemiddelde (x̄)',
+        desc: 'De som van alle numerieke waarden gedeeld door het aantal waarden',
+        ex: '(26 + 23 + 24 + 26 + 21 + 26 + 27) : 7 ≈ 24,6 minuten.'
+      },
+      {
+        id: 'h5_d_05',
+        cat: 'h5_grafieken_data',
+        term: 'mediaan (Med)',
+        desc: 'Het middelste getal (of gemiddelde van de twee middelste getallen bij een even aantal) na rangschikken van klein naar groot',
+        ex: 'Bij 21, 23, 24, 26, 26, 26, 27 is de mediaan 26.'
+      },
+      {
+        id: 'h5_d_06',
+        cat: 'h5_grafieken_data',
+        term: 'modus (Mod)',
+        desc: 'De waarde die het vaakste voorkomt in de data',
+        ex: 'Bij 21, 23, 24, 26, 26, 26, 27 komt 26 drie keer voor → modus = 26.'
+      },
+      {
+        id: 'h5_d_07',
+        cat: 'h5_grafieken_data',
+        term: 'variatiebreedte (R)',
+        desc: 'Het verschil tussen de grootste en de kleinste waarde van numerieke data',
+        ex: 'Bij tijden van 21 tot 27 minuten is de variatiebreedte 27 - 21 = 6 minuten.'
+      },
+      {
+        id: 'h5_d_08',
+        cat: 'h5_grafieken_data',
+        term: 'staafdiagram en dotplot',
+        desc: 'Staafdiagram toont aantallen per categorie met even brede staven; dotplot stapelt punten (dots) per categorie bij beperkte data',
+        ex: 'Een dotplot gebruikt één punt per waarneming boven de juiste categorie.'
+      },
+      {
+        id: 'h5_d_09',
+        cat: 'h5_grafieken_data',
+        term: 'assenstelsel en coördinaten P(x, y)',
+        desc: 'Horizontale x-as en verticale y-as die elkaar snijden in de oorsprong O; punt P(3, 2) ligt 3 naar rechts en 2 omhoog',
+        ex: 'co(P) = (3, 2): 3 is de x-coördinaat en 2 is de y-coördinaat.'
+      }
+    ];
+
+    const STORAGE_KEY = 'menno_wiskunde_progress_v1';
+
+    // =========================================================================
+    // 2. APPLICATIESTATUS & HEREVALUATIE-LOGICA
+    // =========================================================================
+    let progress = loadProgress();
+    let selectedCats = new Set(CATEGORIES.map(c => c.id));
+    let currentDir = 'both';
+    let currentMode = 'type';
+    let session = null;
+    let pendingResetTarget = null;
+
+    function loadProgress()
+    {
+      try
+      {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      }
+      catch (e)
+      {
+        return {};
+      }
+    }
+
+    function saveProgress()
+    {
+      try
+      {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      }
+      catch (e) {}
+    }
+
+    function getItemStat(id)
+    {
+      if (!progress[id])
+      {
+        return {
+          correct: 0,
+          wrong: 0,
+          streak: 0,
+          typedConfirmed: false,
+          ignored: false,
+          status: 'nieuw'
+        };
+      }
+      const st = progress[id];
+      if (typeof st.typedConfirmed !== 'boolean') st.typedConfirmed = false;
+      if (typeof st.ignored !== 'boolean') st.ignored = false;
+      return st;
+    }
+
+    function recordResult(id, isCorrect, modeUsed)
+    {
+      const st = getItemStat(id);
+      if (isCorrect)
+      {
+        st.correct += 1;
+        st.streak += 1;
+        if (modeUsed === 'type')
+        {
+          st.typedConfirmed = true;
+        }
+        if (st.streak >= 2)
+        {
+          st.status = 'gekend';
+        }
+        else
+        {
+          st.status = 'controle';
+        }
+      }
+      else
+      {
+        st.wrong += 1;
+        st.streak = 0;
+        st.typedConfirmed = false;
+        st.status = 'fout';
+      }
+      progress[id] = st;
+      saveProgress();
+    }
+
+    function setItemIgnored(id, ignoredVal)
+    {
+      const st = getItemStat(id);
+      st.ignored = !!ignoredVal;
+      if (st.ignored)
+      {
+        st.status = 'overgeslagen';
+      }
+      else
+      {
+        if (st.streak >= 2) st.status = 'gekend';
+        else if (st.streak === 1) st.status = 'controle';
+        else if (st.wrong > 0) st.status = 'fout';
+        else st.status = 'nieuw';
+      }
+      progress[id] = st;
+      saveProgress();
+    }
+
+    function shuffle(arr)
+    {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--)
+      {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // =========================================================================
+    // 3. ANTWOORDCONTROLE
+    // =========================================================================
+    function cleanStr(s)
+    {
+      return s
+        .toLowerCase()
+        .trim()
+        .replace(/[’`´]/g, "'")
+        .replace(/\s+/g, ' ');
+    }
+
+    function expandCandidates(answerStr)
+    {
+      const base = cleanStr(answerStr);
+      const set = new Set([base]);
+
+      const withoutParens = cleanStr(answerStr.replace(/\([^)]*\)/g, ''));
+      const mergedParens = cleanStr(answerStr.replace(/[()]/g, ''));
+      if (withoutParens) set.add(withoutParens);
+      if (mergedParens) set.add(mergedParens);
+
+      for (const item of Array.from(set))
+      {
+        if (item.includes('/'))
+        {
+          item.split('/').forEach(part =>
+          {
+            const p = part.trim();
+            if (p) set.add(p);
+          });
+        }
+      }
+      return Array.from(set).filter(Boolean);
+    }
+
+    function evaluateAnswer(userInput, targetObj)
+    {
+      const userClean = cleanStr(userInput);
+      if (!userClean) return false;
+
+      if (targetObj.dir === 'desc2term')
+      {
+        const candidates = expandCandidates(targetObj.item.term);
+        return candidates.includes(userClean);
+      }
+      else
+      {
+        const expectedClean = cleanStr(targetObj.item.desc);
+        if (userClean === expectedClean) return true;
+        const keyWords = expectedClean
+          .replace(/[.,;:()]/g, ' ')
+          .split(/\s+/)
+          .filter(w => w.length >= 4 && !['door', 'waar', 'wordt', 'zijn', 'voor', 'naar', 'over', 'onder', 'meer', 'minder', 'gelijk', 'getal', 'getallen', 'verzameling'].includes(w));
+        if (keyWords.length >= 2)
+        {
+          const hits = keyWords.filter(kw => userClean.includes(kw));
+          if (hits.length >= Math.min(2, keyWords.length)) return true;
+        }
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 4. NAVIGATIE & DASHBOARD
+    // =========================================================================
+    function switchView(view)
+    {
+      ['dashboard', 'practice', 'list'].forEach(v =>
+      {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`nav-${v}`);
+        if (v === view)
+        {
+          btn.classList.add('bg-white', 'text-zinc-900', 'shadow-2xs');
+          btn.classList.remove('text-zinc-500');
+        }
+        else
+        {
+          btn.classList.remove('bg-white', 'text-zinc-900', 'shadow-2xs');
+          btn.classList.add('text-zinc-500');
+        }
+      });
+
+      if (view === 'dashboard')
+      {
+        renderDashboard();
+      }
+      else if (view === 'list')
+      {
+        renderItemList();
+      }
+      else if (view === 'practice')
+      {
+        if (!session)
+        {
+          document.getElementById('practice-empty').classList.remove('hidden');
+          document.getElementById('practice-active').classList.add('hidden');
+          document.getElementById('practice-done').classList.add('hidden');
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderDashboard()
+    {
+      let activeTotal = 0, known = 0, review = 0, wrong = 0, ignored = 0;
+
+      ITEMS.forEach(item =>
+      {
+        const st = getItemStat(item.id);
+        if (st.ignored || st.status === 'overgeslagen')
+        {
+          ignored++;
+        }
+        else
+        {
+          activeTotal++;
+          if (st.status === 'gekend') known++;
+          else if (st.status === 'controle') review++;
+          else if (st.status === 'fout') wrong++;
+        }
+      });
+
+      const pct = activeTotal ? Math.round((known / activeTotal) * 100) : 0;
+      document.getElementById('dash-total-pct').textContent = `${pct}% gekend (${known}/${activeTotal})`;
+      document.getElementById('dash-total-bar').style.width = `${pct}%`;
+      document.getElementById('stat-total').textContent = activeTotal;
+      document.getElementById('stat-known').textContent = known;
+      document.getElementById('stat-review').textContent = review;
+      document.getElementById('stat-wrong').textContent = wrong;
+      document.getElementById('stat-ignored').textContent = ignored;
+
+      const alertBox = document.getElementById('wrong-alert-box');
+      if (wrong > 0)
+      {
+        alertBox.classList.remove('hidden');
+        document.getElementById('wrong-alert-count').textContent = wrong;
+      }
+      else
+      {
+        alertBox.classList.add('hidden');
+      }
+
+      const grid = document.getElementById('category-grid');
+      grid.innerHTML = '';
+
+      CATEGORIES.forEach(cat =>
+      {
+        const items = ITEMS.filter(w => w.cat === cat.id);
+        let cActive = 0, cKnown = 0, cReview = 0, cWrong = 0, cIgnored = 0;
+        items.forEach(w =>
+        {
+          const st = getItemStat(w.id);
+          if (st.ignored || st.status === 'overgeslagen')
+          {
+            cIgnored++;
+          }
+          else
+          {
+            cActive++;
+            if (st.status === 'gekend') cKnown++;
+            else if (st.status === 'controle') cReview++;
+            else if (st.status === 'fout') cWrong++;
+          }
+        });
+        const cPct = cActive ? Math.round((cKnown / cActive) * 100) : 100;
+        const isChecked = selectedCats.has(cat.id);
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl border p-4 transition cursor-pointer select-none flex flex-col justify-between ${
+          isChecked ? 'border-zinc-900 bg-zinc-50/80 ring-1 ring-zinc-900/10' : 'border-zinc-200 bg-white hover:border-zinc-300'
+        }`;
+        card.onclick = () => toggleCategory(cat.id);
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleCategory('${cat.id}')" class="mt-0.5 w-4 h-4 accent-zinc-900 rounded cursor-pointer" />
+                <div>
+                  <div class="font-semibold text-zinc-900 text-sm leading-snug">${cat.title}</div>
+                  <div class="text-xs text-zinc-500 mt-1 line-clamp-2">${cat.subtitle}</div>
+                </div>
+              </div>
+              <button type="button" onclick="event.stopPropagation(); openResetModal('${cat.id}')" title="Onderdeel resetten" class="text-[11px] text-zinc-400 hover:text-rose-600 font-medium px-1.5 py-0.5 rounded shrink-0">
+                Reset
+              </button>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-zinc-100">
+            <div class="flex justify-between text-[11px] font-medium mb-1.5 tabular-nums">
+              <span class="text-zinc-700">${cKnown}/${cActive} gekend (${cPct}%)</span>
+              ${cWrong > 0 ? `<span class="text-rose-600">${cWrong} fout</span>` : (cReview > 0 ? `<span class="text-amber-600">${cReview} controle</span>` : `<span class="text-zinc-400">${cIgnored > 0 ? `${cIgnored} uit` : 'actief'}</span>`)}
+            </div>
+            <div class="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+              <div class="h-full bg-zinc-900 rounded-full transition-all duration-300" style="width: ${cPct}%"></div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      updateOptionButtons();
+    }
+
+    function toggleCategory(catId)
+    {
+      if (selectedCats.has(catId)) selectedCats.delete(catId);
+      else selectedCats.add(catId);
+      document.getElementById('start-error').classList.add('hidden');
+      renderDashboard();
+    }
+
+    function selectAllCategories(selectAll)
+    {
+      if (selectAll) selectedCats = new Set(CATEGORIES.map(c => c.id));
+      else selectedCats.clear();
+      document.getElementById('start-error').classList.add('hidden');
+      renderDashboard();
+    }
+
+    function setDirection(dir)
+    {
+      currentDir = dir;
+      updateOptionButtons();
+    }
+
+    function setMode(mode)
+    {
+      currentMode = mode;
+      updateOptionButtons();
+    }
+
+    function updateOptionButtons()
+    {
+      ['both', 'desc2term', 'term2desc'].forEach(d =>
+      {
+        const el = document.getElementById(`dir-${d}`);
+        if (d === currentDir)
+        {
+          el.className = 'dir-btn w-full px-3.5 py-2.5 rounded-xl text-sm border border-zinc-900 bg-zinc-50/90 text-zinc-900 ring-1 ring-zinc-900/10 transition text-left';
+        }
+        else
+        {
+          el.className = 'dir-btn w-full px-3.5 py-2.5 rounded-xl text-sm border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 transition text-left';
+        }
+      });
+
+      ['type', 'mc', 'flash'].forEach(m =>
+      {
+        const el = document.getElementById(`mode-${m}`);
+        if (m === currentMode)
+        {
+          el.className = 'mode-btn w-full px-3.5 py-2.5 rounded-xl text-sm border border-zinc-900 bg-zinc-50/90 text-zinc-900 ring-1 ring-zinc-900/10 transition text-left';
+        }
+        else
+        {
+          el.className = 'mode-btn w-full px-3.5 py-2.5 rounded-xl text-sm border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 transition text-left';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. OEFENSESSIE LOGICA
+    // =========================================================================
+    function buildQuestionEntries(items)
+    {
+      const entries = [];
+      items.forEach(item =>
+      {
+        if (currentDir === 'both')
+        {
+          const st = getItemStat(item.id);
+          if (st.status === 'controle')
+          {
+            entries.push({ item, dir: 'desc2term' });
+          }
+          else
+          {
+            const firstDir = Math.random() < 0.5 ? 'desc2term' : 'term2desc';
+            const secondDir = firstDir === 'desc2term' ? 'term2desc' : 'desc2term';
+            entries.push({ item, dir: firstDir });
+            entries.push({ item, dir: secondDir });
+          }
+        }
+        else
+        {
+          entries.push({ item, dir: currentDir });
+        }
+      });
+      return shuffle(entries);
+    }
+
+    function startSession(type)
+    {
+      const errEl = document.getElementById('start-error');
+      errEl.classList.add('hidden');
+
+      let pool = [];
+      let label = 'Slim trainen';
+
+      if (type === 'wrong-only')
+      {
+        const wrongItems = ITEMS.filter(w =>
+        {
+          const st = getItemStat(w.id);
+          return !st.ignored && st.status === 'fout';
+        });
+        if (wrongItems.length === 0)
+        {
+          errEl.textContent = 'Je hebt momenteel geen foute items meer. Goed bezig!';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        pool = buildQuestionEntries(wrongItems);
+        label = 'Alleen foute items';
+      }
+      else
+      {
+        if (selectedCats.size === 0)
+        {
+          errEl.textContent = 'Vink minstens één onderdeel aan om te oefenen.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const catItems = ITEMS.filter(w => selectedCats.has(w.cat) && !getItemStat(w.id).ignored);
+
+        if (catItems.length === 0)
+        {
+          errEl.textContent = 'Alle items in de gekozen onderdelen staan op "Niet meer vragen". Je kan ze weer aanzetten bij Begrippenlijst.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (type === 'smart')
+        {
+          const wrongItems = catItems.filter(w => getItemStat(w.id).status === 'fout');
+          const reviewItems = catItems.filter(w => getItemStat(w.id).status === 'controle');
+          const newItems = catItems.filter(w => getItemStat(w.id).status === 'nieuw');
+          const knownSample = shuffle(catItems.filter(w => getItemStat(w.id).status === 'gekend')).slice(0, 3);
+
+          pool = [
+            ...buildQuestionEntries(wrongItems),
+            ...buildQuestionEntries(reviewItems),
+            ...buildQuestionEntries(newItems),
+            ...buildQuestionEntries(knownSample)
+          ];
+          label = 'Slim trainen';
+
+          if (pool.length === 0)
+          {
+            errEl.textContent = 'Alle actieve items zijn al gekend! Klik op "Alles herhalen" om ze toch nog eens te testen.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+        }
+        else
+        {
+          pool = buildQuestionEntries(catItems);
+          label = 'Alles herhalen';
+        }
+      }
+
+      session = {
+        queue: pool,
+        totalInitial: pool.length,
+        correct: 0,
+        wrong: 0,
+        current: null,
+        awaitingNext: false,
+        lastWasWrong: false,
+        label,
+      };
+
+      document.getElementById('practice-empty').classList.add('hidden');
+      document.getElementById('practice-done').classList.add('hidden');
+      document.getElementById('practice-active').classList.remove('hidden');
+      document.getElementById('session-badge').textContent = label;
+
+      switchView('practice');
+      nextQuestion();
+    }
+
+    function stopSession()
+    {
+      session = null;
+      switchView('dashboard');
+    }
+
+    function ignoreCurrentItem()
+    {
+      if (!session || !session.current) return;
+      const id = session.current.item.id;
+      setItemIgnored(id, true);
+      session.queue = session.queue.filter(e => e.item.id !== id);
+      nextQuestion();
+    }
+
+    function nextQuestion()
+    {
+      if (!session) return;
+      if (session.queue.length === 0)
+      {
+        finishSession();
+        return;
+      }
+
+      session.current = session.queue.shift();
+      session.awaitingNext = false;
+      session.lastWasWrong = false;
+
+      updateSessionHeader();
+      renderCurrentQuestion();
+    }
+
+    function updateSessionHeader()
+    {
+      const catObj = CATEGORIES.find(c => c.id === session.current.item.cat);
+      document.getElementById('session-cat-name').textContent = catObj ? catObj.title : '';
+      document.getElementById('session-remaining').textContent = session.queue.length + 1;
+      document.getElementById('session-correct').textContent = session.correct;
+      document.getElementById('session-wrong').textContent = session.wrong;
+
+      const doneSteps = session.correct;
+      const totalSteps = Math.max(session.totalInitial, doneSteps + session.queue.length + 1);
+      const pct = Math.min(100, Math.round((doneSteps / totalSteps) * 100));
+      document.getElementById('session-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderCurrentQuestion()
+    {
+      const entry = session.current;
+      const item = entry.item;
+      const dir = entry.dir;
+      const stat = getItemStat(item.id);
+
+      let dirBadge = '';
+      let promptText = '';
+      let subhintText = '';
+      let expectedText = '';
+      let exampleText = item.ex ? `Voorbeeld: ${item.ex}` : '';
+
+      if (dir === 'desc2term')
+      {
+        dirBadge = 'Omschrijving → Begrip / Symbool';
+        promptText = item.desc;
+        subhintText = 'Typ het juiste wiskundige begrip, symbool of de rekenregel';
+        expectedText = item.term;
+      }
+      else
+      {
+        dirBadge = 'Begrip / Symbool → Betekenis';
+        promptText = item.term;
+        subhintText = 'Geef de betekenis of uitleg';
+        expectedText = item.desc;
+      }
+
+      if (currentMode === 'flash')
+      {
+        document.getElementById('card-standard').classList.add('hidden');
+        document.getElementById('card-flash').classList.remove('hidden');
+
+        const inner = document.getElementById('flash-inner');
+        inner.style.transition = 'none';
+        inner.classList.remove('rotate-y-180');
+        void inner.offsetWidth;
+        inner.style.transition = '';
+
+        document.getElementById('flash-actions').classList.add('hidden');
+        document.getElementById('flash-flip-hint').classList.remove('hidden');
+
+        document.getElementById('flash-front-label').textContent = dirBadge;
+        document.getElementById('flash-front-text').textContent = promptText;
+        document.getElementById('flash-back-label').textContent = dir === 'desc2term' ? 'Begrip / Symbool' : 'Betekenis';
+        document.getElementById('flash-back-text').textContent = expectedText;
+        document.getElementById('flash-back-ex').textContent = exampleText;
+        return;
+      }
+
+      document.getElementById('card-flash').classList.add('hidden');
+      document.getElementById('card-standard').classList.remove('hidden');
+
+      document.getElementById('q-dir-label').textContent = dirBadge;
+      document.getElementById('q-prompt').textContent = promptText;
+      document.getElementById('q-subhint').textContent = currentMode === 'type' ? subhintText : 'Kies het juiste antwoord';
+
+      const pill = document.getElementById('q-status-pill');
+      if (stat.status === 'fout')
+      {
+        pill.textContent = 'Extra oefenen (0/2)';
+        pill.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200/80';
+      }
+      else if (stat.status === 'controle')
+      {
+        pill.textContent = 'Herevaluatie (1/2)';
+        pill.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200/80';
+      }
+      else if (stat.status === 'gekend')
+      {
+        pill.textContent = 'Gekend (2/2)';
+        pill.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80';
+      }
+      else
+      {
+        pill.textContent = 'Nieuw (0/2)';
+        pill.className = 'text-xs font-medium px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-600';
+      }
+
+      document.getElementById('feedback-box').classList.add('hidden');
+
+      if (currentMode === 'type')
+      {
+        document.getElementById('area-mc').classList.add('hidden');
+        document.getElementById('area-type').classList.remove('hidden');
+
+        const input = document.getElementById('type-input');
+        input.value = '';
+        input.disabled = false;
+        input.className = 'w-full px-4 py-3.5 text-base font-medium border border-zinc-300 rounded-xl focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 focus:outline-none transition';
+        document.getElementById('btn-check').disabled = false;
+        document.getElementById('btn-dontknow').disabled = false;
+        setTimeout(() => input.focus(), 30);
+      }
+      else
+      {
+        document.getElementById('area-type').classList.add('hidden');
+        const mcArea = document.getElementById('area-mc');
+        mcArea.classList.remove('hidden');
+        mcArea.innerHTML = '';
+
+        const getVal = w => (dir === 'desc2term' ? w.term : w.desc);
+        const correctVal = getVal(item);
+        const sameCatPool = ITEMS.filter(w => w.cat === item.cat && getVal(w) !== correctVal);
+        const otherPool = ITEMS.filter(w => getVal(w) !== correctVal);
+        const poolToUse = sameCatPool.length >= 3 ? sameCatPool : otherPool;
+        const uniqueDistractors = Array.from(new Set(shuffle(poolToUse).map(getVal))).filter(v => v !== correctVal).slice(0, 3);
+        const options = shuffle([correctVal, ...uniqueDistractors]);
+
+        options.forEach(optText =>
+        {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mc-opt w-full text-left px-4 py-3.5 rounded-xl border border-zinc-200 hover:border-zinc-900 hover:bg-zinc-50 font-medium text-zinc-800 transition text-sm';
+          btn.textContent = optText;
+          btn.dataset.correct = (optText === expectedText) ? '1' : '0';
+          btn.onclick = () => selectMcOption(btn, optText === expectedText);
+          mcArea.appendChild(btn);
+        });
+      }
+    }
+
+    function escapeHtml(text)
+    {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function insertSymbol(sym)
+    {
+      const input = document.getElementById('type-input');
+      if (input.disabled) return;
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const val = input.value;
+      input.value = val.slice(0, start) + sym + val.slice(end);
+      input.focus();
+      input.setSelectionRange(start + sym.length, start + sym.length);
+    }
+
+    function checkTypedAnswer()
+    {
+      if (!session || session.awaitingNext) return;
+      const input = document.getElementById('type-input');
+      const userVal = input.value;
+      if (!userVal.trim())
+      {
+        input.focus();
+        return;
+      }
+
+      const ok = evaluateAnswer(userVal, session.current);
+      finalizeAnswer(ok);
+    }
+
+    function revealDontKnow()
+    {
+      if (!session || session.awaitingNext) return;
+      finalizeAnswer(false);
+    }
+
+    function selectMcOption(clickedBtn, isCorrect)
+    {
+      if (!session || session.awaitingNext) return;
+      document.querySelectorAll('.mc-opt').forEach(btn =>
+      {
+        btn.disabled = true;
+        if (btn.dataset.correct === '1')
+        {
+          btn.classList.add('border-emerald-500', 'bg-emerald-50/70', 'text-emerald-950');
+        }
+        else if (btn === clickedBtn && !isCorrect)
+        {
+          btn.classList.add('border-rose-500', 'bg-rose-50/70', 'text-rose-950');
+        }
+        else
+        {
+          btn.classList.add('opacity-45');
+        }
+      });
+      finalizeAnswer(isCorrect);
+    }
+
+    function getExpectedDisplay(entry)
+    {
+      return entry.dir === 'desc2term' ? entry.item.term : entry.item.desc;
+    }
+
+    function finalizeAnswer(isCorrect)
+    {
+      session.awaitingNext = true;
+      session.lastWasWrong = !isCorrect;
+
+      if (currentMode === 'type')
+      {
+        const input = document.getElementById('type-input');
+        input.disabled = true;
+        document.getElementById('btn-check').disabled = true;
+        document.getElementById('btn-dontknow').disabled = true;
+        input.classList.remove('border-zinc-300', 'focus:border-zinc-900');
+        input.classList.add(isCorrect ? 'border-emerald-500' : 'border-rose-500', isCorrect ? 'bg-emerald-50/40' : 'bg-rose-50/40');
+      }
+
+      recordResult(session.current.item.id, isCorrect, currentMode);
+      const updatedStat = getItemStat(session.current.item.id);
+
+      const box = document.getElementById('feedback-box');
+      const title = document.getElementById('feedback-title');
+      const detail = document.getElementById('feedback-detail');
+      const exEl = document.getElementById('feedback-example');
+      const overrideBtn = document.getElementById('btn-override');
+      const requeueNote = document.getElementById('feedback-requeue-note');
+
+      const expected = getExpectedDisplay(session.current);
+      const exText = session.current.item.ex ? `Voorbeeld: ${session.current.item.ex}` : '';
+
+      box.classList.remove('hidden', 'bg-emerald-50/60', 'border-emerald-200', 'text-emerald-950', 'bg-rose-50/60', 'border-rose-200', 'text-rose-950');
+
+      if (exText)
+      {
+        exEl.textContent = exText;
+        exEl.classList.remove('hidden');
+      }
+      else
+      {
+        exEl.classList.add('hidden');
+      }
+
+      if (isCorrect)
+      {
+        session.correct++;
+        box.classList.add('bg-emerald-50/60', 'border-emerald-200', 'text-emerald-950');
+        if (updatedStat.status === 'controle')
+        {
+          title.textContent = 'Juist (1/2) — Komt later nog eens terug ter bevestiging.';
+          scheduleReevaluationItem();
+        }
+        else
+        {
+          title.textContent = 'Juist (2/2) — Definitief gekend.';
+        }
+        detail.innerHTML = `Antwoord: <span class="font-semibold">${escapeHtml(expected)}</span>`;
+        overrideBtn.classList.add('hidden');
+        requeueNote.classList.add('hidden');
+      }
+      else
+      {
+        session.wrong++;
+        requeueCurrentItem();
+        box.classList.add('bg-rose-50/60', 'border-rose-200', 'text-rose-950');
+        title.textContent = 'Niet helemaal juist';
+        detail.innerHTML = `Juiste antwoord: <span class="font-semibold">${escapeHtml(expected)}</span>`;
+        overrideBtn.classList.toggle('hidden', currentMode !== 'type');
+        requeueNote.classList.remove('hidden');
+      }
+
+      updateSessionHeader();
+    }
+
+    function overrideAsCorrect()
+    {
+      if (!session || !session.lastWasWrong) return;
+      session.lastWasWrong = false;
+      session.wrong = Math.max(0, session.wrong - 1);
+      session.correct++;
+
+      const id = session.current.item.id;
+      const st = getItemStat(id);
+      st.wrong = Math.max(0, st.wrong - 1);
+      st.correct += 1;
+      st.streak += 1;
+      if (currentMode === 'type') st.typedConfirmed = true;
+      st.status = st.streak >= 2 ? 'gekend' : 'controle';
+      progress[id] = st;
+      saveProgress();
+
+      const idx = session.queue.findIndex(e => e.item.id === id && e.dir === session.current.dir);
+      if (idx !== -1) session.queue.splice(idx, 1);
+
+      const box = document.getElementById('feedback-box');
+      box.classList.remove('bg-rose-50/60', 'border-rose-200', 'text-rose-950');
+      box.classList.add('bg-emerald-50/60', 'border-emerald-200', 'text-emerald-950');
+      document.getElementById('feedback-title').textContent = st.status === 'gekend'
+        ? 'Aangepast naar juist (2/2 — gekend).'
+        : 'Aangepast naar juist (1/2 — in controle).';
+      document.getElementById('btn-override').classList.add('hidden');
+      document.getElementById('feedback-requeue-note').classList.add('hidden');
+
+      updateSessionHeader();
+    }
+
+    function flipFlashcard()
+    {
+      const inner = document.getElementById('flash-inner');
+      const isFlipped = inner.classList.toggle('rotate-y-180');
+      if (isFlipped)
+      {
+        document.getElementById('flash-actions').classList.remove('hidden');
+        document.getElementById('flash-flip-hint').classList.add('hidden');
+      }
+    }
+
+    function answerFlashcard(isCorrect)
+    {
+      if (!session) return;
+      recordResult(session.current.item.id, isCorrect, 'flash');
+      const st = getItemStat(session.current.item.id);
+      if (isCorrect)
+      {
+        session.correct++;
+        if (st.status === 'controle')
+        {
+          scheduleReevaluationItem();
+        }
+      }
+      else
+      {
+        session.wrong++;
+        requeueCurrentItem();
+      }
+      nextQuestion();
+    }
+
+    function requeueCurrentItem()
+    {
+      const insertIndex = Math.min(session.queue.length, 2 + Math.floor(Math.random() * 2));
+      session.queue.splice(insertIndex, 0, session.current);
+    }
+
+    function scheduleReevaluationItem()
+    {
+      const alreadyQueued = session.queue.some(e => e.item.id === session.current.item.id);
+      if (alreadyQueued) return;
+      const flippedDir = session.current.dir === 'desc2term' ? 'term2desc' : 'desc2term';
+      const insertIndex = Math.min(session.queue.length, 4 + Math.floor(Math.random() * 4));
+      session.queue.splice(insertIndex, 0, { item: session.current.item, dir: flippedDir });
+    }
+
+    function finishSession()
+    {
+      document.getElementById('practice-active').classList.add('hidden');
+      document.getElementById('practice-done').classList.remove('hidden');
+      document.getElementById('done-correct').textContent = session.correct;
+      document.getElementById('done-wrong').textContent = session.wrong;
+
+      const stillWrong = ITEMS.filter(w =>
+      {
+        const st = getItemStat(w.id);
+        return !st.ignored && st.status === 'fout';
+      }).length;
+      document.getElementById('done-wrong-btn').classList.toggle('hidden', stillWrong === 0);
+      session = null;
+    }
+
+    document.addEventListener('keydown', (e) =>
+    {
+      if (document.getElementById('view-practice').classList.contains('hidden')) return;
+      if (!session) return;
+
+      if (currentMode === 'type' && e.key === 'Enter')
+      {
+        e.preventDefault();
+        if (session.awaitingNext) nextQuestion();
+        else checkTypedAnswer();
+      }
+      else if (currentMode === 'mc' && e.key === 'Enter' && session.awaitingNext)
+      {
+        e.preventDefault();
+        nextQuestion();
+      }
+      else if (currentMode === 'flash' && e.code === 'Space')
+      {
+        e.preventDefault();
+        flipFlashcard();
+      }
+    });
+
+    // =========================================================================
+    // 6. BEGRIPPEN- & REGELLIJST OVERZICHT
+    // =========================================================================
+    function initListCategoryFilter()
+    {
+      const sel = document.getElementById('list-cat-filter');
+      CATEGORIES.forEach(c =>
+      {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.title;
+        sel.appendChild(opt);
+      });
+    }
+
+    function toggleItemIgnoreFromList(id)
+    {
+      const st = getItemStat(id);
+      setItemIgnored(id, !st.ignored);
+      renderItemList();
+    }
+
+    function renderItemList()
+    {
+      const query = document.getElementById('list-search').value.trim().toLowerCase();
+      const catFilter = document.getElementById('list-cat-filter').value;
+      const statusFilter = document.getElementById('list-status-filter').value;
+
+      const filtered = ITEMS.filter(item =>
+      {
+        if (catFilter !== 'all' && item.cat !== catFilter) return false;
+        const st = getItemStat(item.id);
+        const effStatus = st.ignored ? 'overgeslagen' : st.status;
+        if (statusFilter !== 'all' && effStatus !== statusFilter) return false;
+        if (query && !item.term.toLowerCase().includes(query) && !item.desc.toLowerCase().includes(query) && !(item.ex && item.ex.toLowerCase().includes(query))) return false;
+        return true;
+      });
+
+      document.getElementById('list-count').textContent = filtered.length;
+      const tbody = document.getElementById('item-table-body');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0)
+      {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-zinc-400">Geen items gevonden voor deze filter.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(item =>
+      {
+        const st = getItemStat(item.id);
+        const catObj = CATEGORIES.find(c => c.id === item.cat);
+        let badge = `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-100 text-zinc-600">Nieuw (0/2)</span>`;
+        if (st.ignored || st.status === 'overgeslagen')
+        {
+          badge = `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-200/80 text-zinc-600">Niet meer vragen</span>`;
+        }
+        else if (st.status === 'gekend')
+        {
+          badge = `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80">Gekend (2/2)</span>`;
+        }
+        else if (st.status === 'controle')
+        {
+          badge = `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/80">In controle (1/2)</span>`;
+        }
+        else if (st.status === 'fout')
+        {
+          badge = `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200/80">Fout (0/2)</span>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = st.ignored ? 'bg-zinc-50/70 opacity-60 transition' : 'hover:bg-zinc-50/80 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-semibold text-zinc-900">${escapeHtml(item.term)}</td>
+          <td class="py-3 px-4 text-zinc-700">
+            <div>${escapeHtml(item.desc)}</div>
+            ${item.ex ? `<div class="text-xs text-zinc-500 mt-0.5">${escapeHtml(item.ex)}</div>` : ''}
+          </td>
+          <td class="py-3 px-4 text-xs text-zinc-500 hidden md:table-cell">${catObj ? catObj.title : ''}</td>
+          <td class="py-3 px-4 text-center text-xs font-semibold tabular-nums whitespace-nowrap">
+            <span class="text-emerald-600">${st.correct}</span> / <span class="text-rose-600">${st.wrong}</span>
+          </td>
+          <td class="py-3 px-4 text-center whitespace-nowrap">${badge}</td>
+          <td class="py-3 px-4 text-right whitespace-nowrap no-print">
+            <button type="button" onclick="toggleItemIgnoreFromList('${item.id}')" class="text-xs font-medium px-2.5 py-1 rounded-lg transition ${
+              st.ignored
+                ? 'bg-zinc-900 text-white hover:bg-zinc-800'
+                : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
+            }">
+              ${st.ignored ? 'Weer vragen' : 'Niet meer vragen'}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 7. RESET & SYNC MODALS
+    // =========================================================================
+    function openResetModal(target)
+    {
+      pendingResetTarget = target;
+      const textEl = document.getElementById('reset-modal-text');
+      if (target === 'all')
+      {
+        textEl.textContent = `Weet je zeker dat je de volledige voortgang voor alle ${ITEMS.length} items wil wissen?`;
+      }
+      else
+      {
+        const cat = CATEGORIES.find(c => c.id === target);
+        textEl.textContent = `Weet je zeker dat je de voortgang voor "${cat ? cat.title : target}" wil wissen?`;
+      }
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal()
+    {
+      pendingResetTarget = null;
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset()
+    {
+      if (pendingResetTarget === 'all')
+      {
+        progress = {};
+      }
+      else if (pendingResetTarget)
+      {
+        ITEMS.filter(w => w.cat === pendingResetTarget).forEach(w =>
+        {
+          delete progress[w.id];
+        });
+      }
+      saveProgress();
+      closeResetModal();
+      renderDashboard();
+    }
+
+    function openSyncModal()
+    {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(progress))));
+      document.getElementById('sync-export-input').value = encoded;
+      document.getElementById('sync-import-input').value = '';
+      document.getElementById('sync-feedback').classList.add('hidden');
+      document.getElementById('btn-copy-sync').textContent = 'Kopiëren';
+      document.getElementById('sync-modal').classList.remove('hidden');
+    }
+
+    function closeSyncModal()
+    {
+      document.getElementById('sync-modal').classList.add('hidden');
+    }
+
+    function copySyncCode()
+    {
+      const input = document.getElementById('sync-export-input');
+      input.select();
+      navigator.clipboard.writeText(input.value).then(() =>
+      {
+        const btn = document.getElementById('btn-copy-sync');
+        btn.textContent = 'Gekopieerd!';
+        setTimeout(() =>
+        {
+          btn.textContent = 'Kopiëren';
+        }, 2000);
+      });
+    }
+
+    function importSyncCode()
+    {
+      const raw = document.getElementById('sync-import-input').value.trim();
+      const fb = document.getElementById('sync-feedback');
+      fb.classList.remove('hidden', 'text-emerald-600', 'text-rose-600');
+
+      if (!raw)
+      {
+        fb.textContent = 'Plak eerst een geldige code.';
+        fb.classList.add('text-rose-600');
+        return;
+      }
+
+      try
+      {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (typeof decoded !== 'object' || decoded === null || Array.isArray(decoded))
+        {
+          throw new Error('Ongeldig formaat');
+        }
+        progress = decoded;
+        saveProgress();
+        renderDashboard();
+        fb.textContent = 'Voortgang succesvol ingeladen!';
+        fb.classList.add('text-emerald-600');
+        setTimeout(() => closeSyncModal(), 1000);
+      }
+      catch (e)
+      {
+        fb.textContent = 'Deze code is ongeldig of onvolledig. Kopieer ze opnieuw.';
+        fb.classList.add('text-rose-600');
+      }
+    }
+
+    // =========================================================================
+    // 8. INITIALISATIE
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () =>
+    {
+      document.querySelectorAll('.app-version').forEach(el =>
+      {
+        el.textContent = `v${APP_VERSION}`;
+      });
+      initListCategoryFilter();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
