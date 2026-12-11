@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Overzicht — Lars &amp; Menno</title>
-  <script>const APP_VERSION = '1.0';</script>
+  <title>Overzicht — Trainers</title>
+  <script>const APP_VERSION = '1.1';</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,14 +42,14 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-bold text-sm tracking-tight shrink-0">
-          LM
+          EX
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-semibold text-zinc-900 tracking-tight truncate">Examen- &amp; Oefenoverzicht</h1>
             <span class="app-version text-[11px] font-mono font-medium px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 border border-zinc-200/80"></span>
           </div>
-          <p class="text-xs text-zinc-500 truncate hidden sm:block">Snelle toegang tot de trainers voor Lars en Menno</p>
+          <p class="text-xs text-zinc-500 truncate hidden sm:block">Overzicht van de beschikbare examentrainers</p>
         </div>
       </div>
     </div>
@@ -60,24 +60,24 @@
 
     <div class="space-y-1.5">
       <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">Kies een trainer</h2>
-      <p class="text-sm text-zinc-500">Selecteer hieronder de oefenomgeving om verder te werken.</p>
+      <p class="text-sm text-zinc-500">Selecteer hieronder één van de vier examentrainers om verder te werken.</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-      <!-- Kaart Lars: Frans -->
+      <!-- Trainer 1: Frans -->
       <a href="frans_lars.html" class="group bg-white border border-zinc-200/90 hover:border-zinc-900 rounded-2xl p-6 shadow-2xs transition flex flex-col justify-between space-y-6">
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-0.5 rounded-md">
-              Lars • 3LAWE
+              Trainer 1 • Frans
             </span>
             <span class="text-xs font-mono text-zinc-400">frans_lars.html</span>
           </div>
           <div>
             <h3 class="text-lg font-bold text-zinc-900 group-hover:text-indigo-700 transition">Frans Examentrainer</h3>
             <p class="text-sm text-zinc-600 mt-1">
-              Défi 1 (Mission 1–3, kleuren &amp; voorzetsels bij landen en steden), met eigen vertaalaanpassingen en flashcards.
+              Woordenschat, kleuren, voorzetsels bij landen en steden, eigen vertaalaanpassingen en flashcards.
             </p>
           </div>
         </div>
@@ -87,12 +87,12 @@
         </div>
       </a>
 
-      <!-- Kaart Menno: Wiskunde -->
+      <!-- Trainer 2: Wiskunde -->
       <a href="wiskunde_menno.html" class="group bg-white border border-zinc-200/90 hover:border-zinc-900 rounded-2xl p-6 shadow-2xs transition flex flex-col justify-between space-y-6">
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-semibold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200/70 px-2.5 py-0.5 rounded-md">
-              Menno • 1e jaar
+              Trainer 2 • Wiskunde
             </span>
             <span class="text-xs font-mono text-zinc-400">wiskunde_menno.html</span>
           </div>
@@ -109,128 +109,46 @@
         </div>
       </a>
 
-    </div>
-  </main>
-
-  <script>
-    window.addEventListener('DOMContentLoaded', () =>
-    {
-      document.querySelectorAll('.app-version').forEach(el =>
-      {
-        el.textContent = `v${APP_VERSION}`;
-      });
-    });
-  </script>
-</body>
-</html>
-HTML
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Overzicht — Lars &amp; Menno</title>
-  <script>const APP_VERSION = '1.0';</script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config =
-    {
-      theme:
-      {
-        extend:
-        {
-          fontFamily:
-          {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
-  <style>
-    body
-    {
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #fafafa;
-      color: #09090b;
-      -webkit-font-smoothing: antialiased;
-    }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col selection:bg-zinc-900 selection:text-white">
-
-  <!-- Header -->
-  <header class="bg-white/85 backdrop-blur-md border-b border-zinc-200/80 sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-bold text-sm tracking-tight shrink-0">
-          LM
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-semibold text-zinc-900 tracking-tight truncate">Examen- &amp; Oefenoverzicht</h1>
-            <span class="app-version text-[11px] font-mono font-medium px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 border border-zinc-200/80"></span>
-          </div>
-          <p class="text-xs text-zinc-500 truncate hidden sm:block">Snelle toegang tot de trainers voor Lars en Menno</p>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Hoofdinhoud -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-
-    <div class="space-y-1.5">
-      <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">Kies een trainer</h2>
-      <p class="text-sm text-zinc-500">Selecteer hieronder de oefenomgeving om verder te werken.</p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-      <!-- Kaart Lars: Frans -->
-      <a href="frans_lars.html" class="group bg-white border border-zinc-200/90 hover:border-zinc-900 rounded-2xl p-6 shadow-2xs transition flex flex-col justify-between space-y-6">
+      <!-- Trainer 3: Nog in te vullen -->
+      <a href="trainer_3.html" class="group bg-white border border-zinc-200/90 hover:border-zinc-900 rounded-2xl p-6 shadow-2xs transition flex flex-col justify-between space-y-6">
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-0.5 rounded-md">
-              Lars • 3LAWE
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-600 bg-zinc-100 border border-zinc-200/80 px-2.5 py-0.5 rounded-md">
+              Trainer 3
             </span>
-            <span class="text-xs font-mono text-zinc-400">frans_lars.html</span>
+            <span class="text-xs font-mono text-zinc-400">trainer_3.html</span>
           </div>
           <div>
-            <h3 class="text-lg font-bold text-zinc-900 group-hover:text-indigo-700 transition">Frans Examentrainer</h3>
+            <h3 class="text-lg font-bold text-zinc-900 group-hover:text-zinc-700 transition">Examentrainer 3</h3>
             <p class="text-sm text-zinc-600 mt-1">
-              Défi 1 (Mission 1–3, kleuren &amp; voorzetsels bij landen en steden), met eigen vertaalaanpassingen en flashcards.
+              Derde oefenomgeving (naam, vak en bestandsnaam kan je hier eenvoudig aanpassen).
             </p>
           </div>
         </div>
         <div class="pt-4 border-t border-zinc-100 flex items-center justify-between text-xs font-semibold text-zinc-900">
-          <span>Open Frans Examentrainer</span>
+          <span>Open Examentrainer 3</span>
           <span class="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
         </div>
       </a>
 
-      <!-- Kaart Menno: Wiskunde -->
-      <a href="wiskunde_menno.html" class="group bg-white border border-zinc-200/90 hover:border-zinc-900 rounded-2xl p-6 shadow-2xs transition flex flex-col justify-between space-y-6">
+      <!-- Trainer 4: Nog in te vullen -->
+      <a href="trainer_4.html" class="group bg-white border border-zinc-200/90 hover:border-zinc-900 rounded-2xl p-6 shadow-2xs transition flex flex-col justify-between space-y-6">
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200/70 px-2.5 py-0.5 rounded-md">
-              Menno • 1e jaar
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-600 bg-zinc-100 border border-zinc-200/80 px-2.5 py-0.5 rounded-md">
+              Trainer 4
             </span>
-            <span class="text-xs font-mono text-zinc-400">wiskunde_menno.html</span>
+            <span class="text-xs font-mono text-zinc-400">trainer_4.html</span>
           </div>
           <div>
-            <h3 class="text-lg font-bold text-zinc-900 group-hover:text-teal-700 transition">Wiskunde Examentrainer</h3>
+            <h3 class="text-lg font-bold text-zinc-900 group-hover:text-zinc-700 transition">Examentrainer 4</h3>
             <p class="text-sm text-zinc-600 mt-1">
-              Begrippen, symbolen, bewerkingen en grafieken met 2-staps herevaluatie, optie voor niet meer vragen en spiekkaart.
+              Vierde oefenomgeving (naam, vak en bestandsnaam kan je hier eenvoudig aanpassen).
             </p>
           </div>
         </div>
         <div class="pt-4 border-t border-zinc-100 flex items-center justify-between text-xs font-semibold text-zinc-900">
-          <span>Open Wiskunde Examentrainer</span>
+          <span>Open Examentrainer 4</span>
           <span class="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
         </div>
       </a>
