@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Wiskunde Examentrainer — Menno (1e jaar)</title>
-  <script>const APP_VERSION = '1.3';</script>
+  <script>const APP_VERSION = '1.5';</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -225,47 +225,33 @@
           </div>
         </div>
 
+        <!-- Snelle hoofdstukkeuze -->
+        <div class="flex flex-wrap items-center gap-1.5 pb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mr-1">Hoofdstukken:</span>
+          <button type="button" onclick="selectChapterGroup('all')" class="text-xs font-medium px-2.5 py-1 rounded-lg border border-zinc-200 hover:border-zinc-900 text-zinc-700 hover:text-zinc-900 transition">Alle (H1–H5)</button>
+          <button type="button" onclick="selectChapterGroup('h1')" class="text-xs font-medium px-2.5 py-1 rounded-lg border border-zinc-200 hover:border-zinc-900 text-zinc-700 hover:text-zinc-900 transition">H1 Getallen &amp; verzamelingen</button>
+          <button type="button" onclick="selectChapterGroup('h2')" class="text-xs font-medium px-2.5 py-1 rounded-lg border border-zinc-200 hover:border-zinc-900 text-zinc-700 hover:text-zinc-900 transition">H2 Figuren, rechten &amp; hoeken</button>
+          <button type="button" onclick="selectChapterGroup('h3')" class="text-xs font-medium px-2.5 py-1 rounded-lg border border-zinc-200 hover:border-zinc-900 text-zinc-700 hover:text-zinc-900 transition">H3 Bewerkingen</button>
+          <button type="button" onclick="selectChapterGroup('h4')" class="text-xs font-medium px-2.5 py-1 rounded-lg border border-zinc-200 hover:border-zinc-900 text-zinc-700 hover:text-zinc-900 transition">H4 Ligging rechten</button>
+          <button type="button" onclick="selectChapterGroup('h5')" class="text-xs font-medium px-2.5 py-1 rounded-lg border border-zinc-200 hover:border-zinc-900 text-zinc-700 hover:text-zinc-900 transition">H5 Grafieken &amp; data</button>
+        </div>
+
         <!-- Categorie-kaarten -->
-        <div id="category-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div id="category-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
           <!-- Dynamisch ingevuld door JS -->
         </div>
 
-        <!-- Vraagrichting & Oefenvorm -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-5 border-t border-zinc-100">
-          <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Vraagrichting</label>
-            <div class="space-y-2">
-              <button type="button" onclick="setDirection('both')" id="dir-both" class="dir-btn w-full px-3.5 py-2.5 rounded-xl text-sm border transition text-left">
-                <div class="font-medium">Beide richtingen</div>
-                <div class="text-xs text-zinc-500 mt-0.5">Begrip en omschrijving door elkaar</div>
-              </button>
-              <button type="button" onclick="setDirection('desc2term')" id="dir-desc2term" class="dir-btn w-full px-3.5 py-2.5 rounded-xl text-sm border transition text-left">
-                <div class="font-medium">Omschrijving &rarr; Begrip / Symbool</div>
-                <div class="text-xs text-zinc-500 mt-0.5">Geef de juiste term, notatie of regel</div>
-              </button>
-              <button type="button" onclick="setDirection('term2desc')" id="dir-term2desc" class="dir-btn w-full px-3.5 py-2.5 rounded-xl text-sm border transition text-left">
-                <div class="font-medium">Begrip / Symbool &rarr; Betekenis</div>
-                <div class="text-xs text-zinc-500 mt-0.5">Leg uit wat het begrip of symbool inhoudt</div>
-              </button>
-            </div>
+        <!-- Vaste oefenvorm & richting -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-5 border-t border-zinc-100">
+          <div class="rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-4 py-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Oefenvorm</div>
+            <div class="text-sm font-semibold text-zinc-900 mt-0.5">Alleen flashcards</div>
+            <div class="text-xs text-zinc-500 mt-0.5">Draai de kaart om en beoordeel of je het kent</div>
           </div>
-
-          <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Oefenvorm</label>
-            <div class="space-y-2">
-              <button type="button" onclick="setMode('type')" id="mode-type" class="mode-btn w-full px-3.5 py-2.5 rounded-xl text-sm border transition text-left">
-                <div class="font-medium">Typen / Invullen</div>
-                <div class="text-xs text-zinc-500 mt-0.5">Typ zelf het begrip, symbool of de regel</div>
-              </button>
-              <button type="button" onclick="setMode('mc')" id="mode-mc" class="mode-btn w-full px-3.5 py-2.5 rounded-xl text-sm border transition text-left">
-                <div class="font-medium">Meerkeuze</div>
-                <div class="text-xs text-zinc-500 mt-0.5">Kies uit 4 opties (telt als eerste controle)</div>
-              </button>
-              <button type="button" onclick="setMode('flash')" id="mode-flash" class="mode-btn w-full px-3.5 py-2.5 rounded-xl text-sm border transition text-left">
-                <div class="font-medium">Flashcards</div>
-                <div class="text-xs text-zinc-500 mt-0.5">Draai om en beoordeel jezelf</div>
-              </button>
-            </div>
+          <div class="rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-4 py-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Vraagrichting</div>
+            <div class="text-sm font-semibold text-zinc-900 mt-0.5">Begrip &rarr; Betekenis</div>
+            <div class="text-xs text-zinc-500 mt-0.5">Vooraan het begrip of symbool, achteraan de betekenis</div>
           </div>
         </div>
 
@@ -1500,8 +1486,8 @@
     // =========================================================================
     let progress = loadProgress();
     let selectedCats = new Set(CATEGORIES.map(c => c.id));
-    let currentDir = 'both';
-    let currentMode = 'type';
+    let currentDir = 'term2desc';
+    let currentMode = 'flash';
     let session = null;
     let pendingResetTarget = null;
 
@@ -1810,7 +1796,6 @@
         grid.appendChild(card);
       });
 
-      updateOptionButtons();
     }
 
     function toggleCategory(catId)
@@ -1829,45 +1814,19 @@
       renderDashboard();
     }
 
-    function setDirection(dir)
+    function selectChapterGroup(group)
     {
-      currentDir = dir;
-      updateOptionButtons();
-    }
-
-    function setMode(mode)
-    {
-      currentMode = mode;
-      updateOptionButtons();
-    }
-
-    function updateOptionButtons()
-    {
-      ['both', 'desc2term', 'term2desc'].forEach(d =>
+      if (group === 'all')
       {
-        const el = document.getElementById(`dir-${d}`);
-        if (d === currentDir)
-        {
-          el.className = 'dir-btn w-full px-3.5 py-2.5 rounded-xl text-sm border border-zinc-900 bg-zinc-50/90 text-zinc-900 ring-1 ring-zinc-900/10 transition text-left';
-        }
-        else
-        {
-          el.className = 'dir-btn w-full px-3.5 py-2.5 rounded-xl text-sm border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 transition text-left';
-        }
-      });
-
-      ['type', 'mc', 'flash'].forEach(m =>
+        selectedCats = new Set(CATEGORIES.map(c => c.id));
+      }
+      else
       {
-        const el = document.getElementById(`mode-${m}`);
-        if (m === currentMode)
-        {
-          el.className = 'mode-btn w-full px-3.5 py-2.5 rounded-xl text-sm border border-zinc-900 bg-zinc-50/90 text-zinc-900 ring-1 ring-zinc-900/10 transition text-left';
-        }
-        else
-        {
-          el.className = 'mode-btn w-full px-3.5 py-2.5 rounded-xl text-sm border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 transition text-left';
-        }
-      });
+        const matching = CATEGORIES.filter(c => c.id.startsWith(group + '_')).map(c => c.id);
+        selectedCats = new Set(matching);
+      }
+      document.getElementById('start-error').classList.add('hidden');
+      renderDashboard();
     }
 
     // =========================================================================
@@ -1875,29 +1834,7 @@
     // =========================================================================
     function buildQuestionEntries(items)
     {
-      const entries = [];
-      items.forEach(item =>
-      {
-        if (currentDir === 'both')
-        {
-          const st = getItemStat(item.id);
-          if (st.status === 'controle')
-          {
-            entries.push({ item, dir: 'desc2term' });
-          }
-          else
-          {
-            const firstDir = Math.random() < 0.5 ? 'desc2term' : 'term2desc';
-            const secondDir = firstDir === 'desc2term' ? 'term2desc' : 'desc2term';
-            entries.push({ item, dir: firstDir });
-            entries.push({ item, dir: secondDir });
-          }
-        }
-        else
-        {
-          entries.push({ item, dir: currentDir });
-        }
-      });
+      const entries = items.map(item => ({ item, dir: 'term2desc' }));
       return shuffle(entries);
     }
 
@@ -2371,9 +2308,8 @@
     {
       const alreadyQueued = session.queue.some(e => e.item.id === session.current.item.id);
       if (alreadyQueued) return;
-      const flippedDir = session.current.dir === 'desc2term' ? 'term2desc' : 'desc2term';
       const insertIndex = Math.min(session.queue.length, 4 + Math.floor(Math.random() * 4));
-      session.queue.splice(insertIndex, 0, { item: session.current.item, dir: flippedDir });
+      session.queue.splice(insertIndex, 0, { item: session.current.item, dir: 'term2desc' });
     }
 
     function finishSession()
